@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }} | KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="kt-auth-wrapper text-center">
+  <div class="kt-auth-card">
+    <div class="display-4 fw-bold mb-2" style="color: var(--kt-primary-text);">{{ code }}</div>
+    <h1 class="h4 fw-bold mb-2">{{ title }}</h1>
+    <p class="small mb-4" style="color: var(--kt-text-muted);">{{ message }}</p>
+    <a href="{{ dashboard_url() }}" class="kt-btn-primary">{% if current_user %}Kembali ke Dashboard{% else %}Ke Halaman Login{% endif %}</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat_card, empty_state %}
+{% block title %}Dashboard Admin — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="kt-page-title">Dashboard Admin</h1>
+  <p class="kt-page-subtitle">
+    Tahun akademik aktif:
+    <span class="fw-semibold" style="color: var(--kt-primary-text);">
+      {% if tahun_aktif %}{{ tahun_aktif.nama }} {{ tahun_aktif.semester }}{% else %}belum diatur{% endif %}
+    </span>
+  </p>
+</div>
+
+<div class="row g-3 mb-4">
+  {{ stat_card('Mahasiswa', stat.mahasiswa, 'Akun aktif', 'bi-mortarboard', 'rgba(79, 70, 229, 0.16)', '#818cf8') }}
+  {{ stat_card('Dosen', stat.dosen, 'Akun aktif', 'bi-person-workspace', 'rgba(14, 165, 233, 0.16)', '#38bdf8') }}
+  {{ stat_card('Mata Kuliah', stat.matkul, 'Di katalog', 'bi-journal-bookmark', 'rgba(245, 158, 11, 0.16)', '#fbbf24') }}
+  {{ stat_card('Kelas', stat.kelas, 'Semua semester', 'bi-people', 'rgba(16, 185, 129, 0.16)', '#34d399') }}
+</div>
+
+<div class="kt-card">
+  <div class="kt-card-header"><span class="fw-semibold">Aktivitas Terbaru</span></div>
+  <div class="kt-card-body">
+    {% if log_terbaru %}
+    <div class="table-responsive">
+      <table class="kt-table">
+        <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Keterangan</th></tr></thead>
+        <tbody>
+          {% for l in log_terbaru %}
+          <tr>
+            <td class="small text-nowrap">{{ l.waktu.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>{{ l.nama_lengkap or '-' }}</td>
+            <td><code>{{ l.aksi }}</code></td>
+            <td class="small">{{ l.ringkasan or '' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      {{ empty_state('bi-clock-history', 'Belum ada aktivitas', 'Login, perubahan data, dan aksi penting lain akan tercatat di sini.') }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+# Rahasia dan konfigurasi lokal
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Berkas unggahan pengguna (dipakai mulai tahap pengumpulan tugas)
+uploads/
+
+# Editor / sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

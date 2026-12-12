@@ -1,0 +1,24 @@
+{# Kartu statistik yang dipakai di semua dashboard #}
+{% macro stat_card(label, value, hint, icon, bg, fg, value_class='') %}
+<div class="col-sm-6 col-lg-3">
+  <div class="kt-stat-card">
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="small fw-medium" style="color: var(--kt-text-muted);">{{ label }}</span>
+      <span class="kt-stat-icon" style="background-color: {{ bg }}; color: {{ fg }};">
+        <i class="bi {{ icon }}"></i>
+      </span>
+    </div>
+    <div class="kt-stat-value {{ value_class }}">{{ value }}</div>
+    <div class="small" style="color: var(--kt-text-muted);">{{ hint }}</div>
+  </div>
+</div>
+{% endmacro %}
+
+{# Keadaan kosong untuk daftar yang belum berisi #}
+{% macro empty_state(icon, title, text) %}
+<div class="text-center py-5 px-3" style="color: var(--kt-text-muted);">
+  <i class="bi {{ icon }} fs-1 d-block mb-2"></i>
+  <div class="fw-semibold mb-1" style="color: var(--kt-text);">{{ title }}</div>
+  <div class="small">{{ text }}</div>
+</div>
+{% endmacro %}

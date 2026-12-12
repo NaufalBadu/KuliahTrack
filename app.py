@@ -1,0 +1,80 @@
+"""KuliahTrack v2 - sistem manajemen akademik dengan 3 role (admin, dosen, mahasiswa)."""
+import logging
+import os
+import secrets
+
+import mysql.connector
+from flask import Flask, jsonify, render_template
+
+from blueprints import admin, auth, dosen, mahasiswa
+from cli import register_cli
+from dotenv import load_dotenv
+from security import init_security, wants_json
+
+load_dotenv()
+
+
+def create_app(test_config=None):
+    app = Flask(__name__)
+
+    secret = os.environ.get("FLASK_SECRET_KEY")
+    if not secret:
+        # Tanpa kunci tetap, sesi akan hilang setiap server dimulai ulang.
+        secret = secrets.token_hex(32)
+        logging.warning("FLASK_SECRET_KEY belum diatur. Memakai kunci acak sementara.")
+
+    app.config.update(
+        SECRET_KEY=secret,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("FLASK_COOKIE_SECURE", "False").lower() == "true",
+        MAX_CONTENT_LENGTH=10 * 1024 * 1024,  # batas unggahan 10 MB (dipakai di tahap pengumpulan tugas)
+    )
+    if test_config:
+        app.config.update(test_config)
+
+    init_security(app)
+    for module in (auth, admin, dosen, mahasiswa):
+        app.register_blueprint(module.bp)
+    register_error_handlers(app)
+    register_cli(app)
+    return app
+
+
+def _error_page(code, title, message):
+    if wants_json():
+        return jsonify({"success": False, "message": message}), code
+    return render_template("error.html", code=code, title=title, message=message), code
+
+
+def register_error_handlers(app):
+    @app.errorhandler(403)
+    def forbidden(_):
+        return _error_page(403, "Akses Ditolak", "Anda tidak memiliki izin untuk membuka halaman ini.")
+
+    @app.errorhandler(404)
+    def not_found(_):
+        return _error_page(404, "Halaman Tidak Ditemukan", "Tautan atau halaman yang Anda tuju tidak tersedia di KuliahTrack.")
+
+    @app.errorhandler(405)
+    def not_allowed(_):
+        return _error_page(405, "Metode Tidak Diizinkan", "Aksi ini tidak dapat dilakukan lewat tautan langsung.")
+
+    @app.errorhandler(413)
+    def too_large(_):
+        return _error_page(413, "Berkas Terlalu Besar", "Ukuran berkas melebihi batas 10 MB.")
+
+    @app.errorhandler(mysql.connector.Error)
+    def db_error(err):
+        app.logger.error("Database error: %s", err)
+        return _error_page(500, "Gangguan Basis Data", "Sistem tidak dapat terhubung ke server MySQL saat ini. Pastikan layanan database aktif lalu muat ulang halaman.")
+
+    @app.errorhandler(500)
+    def internal_error(_):
+        return _error_page(500, "Terjadi Kesalahan Sistem", "Terjadi kesalahan internal pada server. Silakan kembali ke halaman utama dan coba lagi.")
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run(debug=os.environ.get("FLASK_DEBUG", "False").lower() == "true")

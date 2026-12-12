@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Registrasi — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="kt-auth-wrapper">
+  <button type="button" class="kt-theme-btn kt-auth-theme-toggle" data-theme-toggle title="Ganti Tema">
+    <i class="bi bi-sun" data-theme-icon></i>
+  </button>
+
+  <div class="text-center mb-4">
+    <div class="kt-brand-icon kt-brand-icon-lg">
+      <i class="bi bi-book fs-5"></i>
+    </div>
+    <h1 class="h3 fw-bold mb-1">Daftar Akun Mahasiswa</h1>
+    <p class="kt-page-subtitle">Akun dosen dan admin dibuat oleh admin kampus</p>
+  </div>
+
+  <div class="kt-auth-card">
+    <form method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="kt-label">Nama Lengkap</label>
+        <input type="text" name="nama_lengkap" class="form-control kt-input" placeholder="Contoh: Budi Santoso" required>
+      </div>
+      <div class="mb-3">
+        <label class="kt-label">NIM</label>
+        <input type="text" name="nim" class="form-control kt-input" placeholder="Contoh: 5240411153" inputmode="numeric" pattern="[0-9]{5,20}" title="Hanya angka, 5-20 digit" required>
+      </div>
+      <div class="mb-3">
+        <label class="kt-label">Email</label>
+        <input type="email" name="email" class="form-control kt-input" placeholder="nama@mahasiswa.ac.id" required autocomplete="email">
+      </div>
+      <div class="mb-4">
+        <label class="kt-label">Password</label>
+        <input type="password" id="registerPassword" name="password" class="form-control kt-input" placeholder="Minimal 8 karakter" minlength="8" required autocomplete="new-password">
+        <div id="registerPasswordFeedback" class="small mt-1 text-secondary">Gunakan minimal 8 karakter.</div>
+      </div>
+      <button type="submit" class="kt-btn-primary w-100 py-2">Daftar Akun</button>
+    </form>
+  </div>
+
+  <p class="text-center mt-3 small" style="color: var(--kt-text-muted);">
+    Sudah memiliki akun? <a href="{{ url_for('auth.login') }}" class="text-decoration-none fw-semibold" style="color: var(--kt-primary-text);">Masuk di sini</a>
+  </p>
+</div>
+{% endblock %}
