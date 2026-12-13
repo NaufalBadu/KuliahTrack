@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tambah' if mode == 'baru' else 'Ubah' }} Kelas — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="kt-page-title">{{ 'Tambah Kelas' if mode == 'baru' else 'Ubah Kelas' }}</h1>
+  {% if mode == 'ubah' %}<p class="kt-page-subtitle">Bila dosen atau tahun akademik diganti, sistem memeriksa ulang bentrok seluruh jadwal kelas ini.</p>{% endif %}
+</div>
+
+{% if not matkul or not tahun or not dosen %}
+<div class="alert alert-warning rounded-3 border-0">
+  Kelas belum dapat dibuat karena data pendukung belum lengkap:
+  {% if not matkul %}<a href="{{ url_for('admin.matkul_new') }}">tambah mata kuliah</a>. {% endif %}
+  {% if not tahun %}<a href="{{ url_for('admin.tahun_list') }}">tambah tahun akademik</a>. {% endif %}
+  {% if not dosen %}<a href="{{ url_for('admin.user_new', role='dosen') }}">tambah akun dosen</a>. {% endif %}
+</div>
+{% endif %}
+
+<div class="kt-card">
+  <div class="kt-card-body">
+    <form method="POST" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-6">
+        <label class="kt-label">Mata Kuliah</label>
+        <select name="id_matkul" class="form-select kt-input" required>
+          <option value="">Pilih mata kuliah</option>
+          {% for m in matkul %}<option value="{{ m.id_matkul }}" {% if form.id_matkul|string == m.id_matkul|string %}selected{% endif %}>{{ m.kode_matkul }} - {{ m.nama_matkul }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="kt-label">Tahun Akademik</label>
+        <select name="id_tahun" class="form-select kt-input" required>
+          <option value="">Pilih tahun akademik</option>
+          {% for t in tahun %}<option value="{{ t.id_tahun }}" {% if form.id_tahun|string == t.id_tahun|string %}selected{% endif %}>{{ t.nama }} {{ t.semester }}{% if t.is_aktif %} (aktif){% endif %}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="kt-label">Dosen Pengampu</label>
+        <select name="id_dosen" class="form-select kt-input" required>
+          <option value="">Pilih dosen</option>
+          {% for d in dosen %}<option value="{{ d.id_dosen }}" {% if form.id_dosen|string == d.id_dosen|string %}selected{% endif %}>{{ d.nama_lengkap }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="kt-label">Kode Kelas</label>
+        <input type="text" name="kode_kelas" class="form-control kt-input" value="{{ form.kode_kelas or '' }}" maxlength="10" placeholder="A" required>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="kt-label">Kapasitas</label>
+        <input type="number" name="kapasitas" class="form-control kt-input" value="{{ form.kapasitas or '' }}" min="1" max="500" required>
+      </div>
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('admin.kelas_detail', id_kelas=kelas.id_kelas) if mode == 'ubah' else url_for('admin.kelas_list') }}" class="kt-btn-secondary text-decoration-none">Batal</a>
+        <button type="submit" class="kt-btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

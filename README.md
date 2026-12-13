@@ -8,8 +8,8 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | Tahap | Isi | Status |
 |---|---|---|
 | 1 | Skema database v2, login 3 role, RBAC, audit log, CLI admin, tes otomatis | selesai |
-| 2 | Admin: akun, tahun akademik, katalog mata kuliah, kelas, jadwal | rencana |
-| 3 | Mahasiswa: KRS mandiri dan jadwal resmi | rencana |
+| 2 | Admin: akun, tahun akademik, katalog mata kuliah, kelas, jadwal + deteksi bentrok | selesai |
+| 3 | Mahasiswa: KRS mandiri dan jadwal resmi | selesai |
 | 4 | Dosen: tugas, pengumpulan, penilaian | rencana |
 | 5 | Matriks Eisenhower dan pengingat dari tugas dosen | rencana |
 | 6 | Notifikasi, pengumuman, materi, grafik, ekspor | rencana |
@@ -22,7 +22,29 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 - Hash password, token CSRF, cookie `HttpOnly` + `SameSite`, logout lewat POST.
 - Pembatasan percobaan login (5 kali gagal, terkunci 15 menit) dan audit log.
 - Dashboard terpisah untuk setiap role.
-- 30 tes otomatis (pytest).
+- 30 tes otomatis untuk autentikasi dan RBAC.
+
+## Fitur tahap 2 (admin)
+
+- **Pengguna**: tambah admin/dosen/mahasiswa, ubah data, aktif/nonaktifkan, reset password (password sementara ditampilkan sekali). Akun tidak dihapus dan role tidak dapat diubah.
+- **Tahun akademik**: hanya satu yang aktif pada satu waktu.
+- **Katalog mata kuliah**: kode unik, SKS 1-12, pencarian dan halaman bernomor.
+- **Kelas**: satu mata kuliah pada satu semester oleh satu dosen, dengan kapasitas dan kode kelas.
+- **Jadwal kelas**: deteksi bentrok **ruangan** dan **dosen** pada tahun akademik yang sama. Jadwal berurutan (selesai 10:00, mulai 10:00) tidak dianggap bentrok.
+- Aturan penghapusan: mata kuliah, tahun akademik, dan kelas yang sudah dipakai tidak dapat dihapus.
+- Semua aksi admin tercatat di audit log.
+
+## Fitur tahap 3 (mahasiswa)
+
+- **KRS mandiri**: mahasiswa mengambil dan membatalkan kelas pada tahun akademik aktif.
+- Aturan yang diperiksa saat mengambil kelas: kapasitas, batas 24 SKS per semester, satu mata kuliah hanya satu kelas, dan **bentrok jadwal** dengan kelas yang sudah diambil. Kelas yang tidak bisa diambil ditandai beserta alasannya sebelum diklik.
+- Rebutan kursi aman: pengambilan kelas memakai kunci baris dan `READ COMMITTED`, diuji dengan 10 permintaan serentak.
+- Kelas yang sudah ada tugas terkumpul tidak dapat dibatalkan.
+- **Jadwal mingguan** per hari dan **dashboard** berisi total SKS serta jadwal hari ini.
+- Admin melihat daftar peserta di halaman detail kelas.
+- Perintah `flask --app app init-db` membuat seluruh tabel (menggantikan impor manual).
+- Halaman galat database menampilkan kode galat MySQL agar mudah dilacak.
+- Total 130 tes otomatis.
 
 ## Menjalankan di komputer lokal
 
@@ -35,13 +57,13 @@ pip install -r requirements-dev.txt
 # 2. Salin konfigurasi lalu isi (DB_USER, DB_PASSWORD, FLASK_SECRET_KEY)
 copy .env.example .env          # Linux/Mac: cp .env.example .env
 
-# 3. Buat database lalu impor skema
+# 3. Buat database kosong (lewat HeidiSQL/phpMyAdmin atau perintah ini), lalu buat semua tabel
 mysql -u root -e "CREATE DATABASE db_manajemen_kuliah CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mysql -u root db_manajemen_kuliah < migrations/001_schema.sql
+flask --app app init-db
 ```
 
-Di PowerShell tanda `<` tidak berfungsi. Buat database dan impor `migrations/001_schema.sql`
-lewat tab **Import** di phpMyAdmin.
+Di Windows gunakan `py -m flask --app app init-db`. Perintah ini membaca `migrations/001_schema.sql`
+dan tidak memerlukan tanda `<`.
 
 > `001_schema.sql` menghapus lalu membuat ulang semua tabel. Jangan dijalankan pada database yang datanya masih dipakai.
 
@@ -70,10 +92,12 @@ otomatis, sehingga user database harus boleh menjalankan `CREATE DATABASE`.
 ```
 app.py              # pabrik aplikasi Flask, penanganan error
 db.py               # koneksi dan transaksi database
+utils.py            # paginasi, pembersihan input, format jam
+scheduling.py       # deteksi bentrok jadwal (ruangan dan dosen)
 security.py         # CSRF, RBAC, batas login, audit log
 accounts.py         # pembuatan akun (dipakai registrasi, CLI, admin)
 cli.py              # perintah create-admin dan seed-demo
-blueprints/         # auth, admin, dosen, mahasiswa
+blueprints/         # auth, dosen, serta paket admin/ dan mahasiswa/ (dashboard, krs, ...)
 migrations/         # skema SQL
 templates/          # tampilan (base, auth, dashboard per role)
 static/             # CSS dan JavaScript

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tambah' if mode == 'baru' else 'Ubah' }} Pengguna — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="kt-page-title">{{ 'Tambah Pengguna' if mode == 'baru' else 'Ubah Pengguna' }}</h1>
+  <p class="kt-page-subtitle">
+    {% if mode == 'baru' %}Admin dapat membuat akun admin, dosen, atau mahasiswa.{% else %}Role tidak dapat diubah setelah akun dibuat.{% endif %}
+  </p>
+</div>
+
+<div class="kt-card">
+  <div class="kt-card-body">
+    <form method="POST" class="row g-3" id="formUser">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="col-md-4">
+        <label class="kt-label">Role</label>
+        {% if mode == 'baru' %}
+        <select name="role" id="selectRole" class="form-select kt-input" required>
+          {% for r in roles %}<option value="{{ r }}" {% if form.role == r %}selected{% endif %}>{{ r|capitalize }}</option>{% endfor %}
+        </select>
+        {% else %}
+        <input type="text" class="form-control kt-input" value="{{ form.role|capitalize }}" disabled>
+        {% endif %}
+      </div>
+      <div class="col-md-8">
+        <label class="kt-label">Nama Lengkap</label>
+        <input type="text" name="nama_lengkap" class="form-control kt-input" value="{{ form.nama_lengkap or '' }}" maxlength="100" required>
+      </div>
+      <div class="col-md-6">
+        <label class="kt-label">Email</label>
+        <input type="email" name="email" class="form-control kt-input" value="{{ form.email or '' }}" maxlength="120" required>
+      </div>
+      {% if mode == 'baru' %}
+      <div class="col-md-6">
+        <label class="kt-label">Password Awal</label>
+        <input type="password" name="password" class="form-control kt-input" minlength="8" placeholder="Minimal 8 karakter" autocomplete="new-password" required>
+      </div>
+      {% endif %}
+
+      <div class="col-md-4" data-role-field="mahasiswa">
+        <label class="kt-label">NIM</label>
+        <input type="text" name="nim" class="form-control kt-input" value="{{ form.nim or '' }}" inputmode="numeric" pattern="[0-9]{5,20}" title="Hanya angka, 5-20 digit">
+      </div>
+      <div class="col-md-4" data-role-field="dosen">
+        <label class="kt-label">NIDN (opsional)</label>
+        <input type="text" name="nidn" class="form-control kt-input" value="{{ form.nidn or '' }}" inputmode="numeric" pattern="[0-9]{5,20}" title="Hanya angka, 5-20 digit">
+      </div>
+      <div class="col-md-5" data-role-field="mahasiswa dosen">
+        <label class="kt-label">Program Studi (opsional)</label>
+        <input type="text" name="prodi" class="form-control kt-input" value="{{ form.prodi or '' }}" maxlength="100">
+      </div>
+      <div class="col-md-3" data-role-field="mahasiswa">
+        <label class="kt-label">Angkatan (opsional)</label>
+        <input type="number" name="angkatan" class="form-control kt-input" value="{{ form.angkatan or '' }}" min="2000" max="2100" placeholder="2024">
+      </div>
+
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('admin.users_list') }}" class="kt-btn-secondary text-decoration-none">Batal</a>
+        <button type="submit" class="kt-btn-primary">{{ 'Buat Akun' if mode == 'baru' else 'Simpan Perubahan' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Tampilkan kolom sesuai role yang dipilih (di halaman ubah, role tetap).
+  (function () {
+    const select = document.getElementById("selectRole");
+    const role = () => (select ? select.value : "{{ form.role }}");
+    function sync() {
+      document.querySelectorAll("[data-role-field]").forEach((el) => {
+        el.classList.toggle("d-none", !el.dataset.roleField.split(" ").includes(role()));
+      });
+    }
+    if (select) select.addEventListener("change", sync);
+    sync();
+  })();
+</script>
+{% endblock %}

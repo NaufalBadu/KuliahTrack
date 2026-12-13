@@ -22,3 +22,21 @@
   <div class="small">{{ text }}</div>
 </div>
 {% endmacro %}
+
+{# Navigasi halaman untuk daftar bernomor. Impor dengan: import pagination with context #}
+{% macro pagination(p) %}
+{% if p.pages > 1 %}
+<nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3" aria-label="Navigasi halaman">
+  <span class="small" style="color: var(--kt-text-muted);">Halaman {{ p.page }} dari {{ p.pages }} ({{ p.total }} data)</span>
+  <div class="d-flex gap-2">
+    {% if p.has_prev %}<a class="kt-btn-secondary text-decoration-none" href="{{ request.path }}?{{ dict(request.args.to_dict(), page=p.page - 1)|urlencode }}">Sebelumnya</a>{% endif %}
+    {% if p.has_next %}<a class="kt-btn-secondary text-decoration-none" href="{{ request.path }}?{{ dict(request.args.to_dict(), page=p.page + 1)|urlencode }}">Berikutnya</a>{% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# Lencana status akun #}
+{% macro status_badge(status) %}
+<span class="badge {{ 'text-bg-success' if status == 'aktif' else 'text-bg-secondary' }}">{{ status }}</span>
+{% endmacro %}

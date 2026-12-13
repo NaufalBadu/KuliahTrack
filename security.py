@@ -17,6 +17,7 @@ ROLES = ("admin", "dosen", "mahasiswa")
 MIN_PASSWORD = 8
 EMAIL_REGEX = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 NIM_REGEX = re.compile(r"^\d{5,20}$")
+NIDN_REGEX = re.compile(r"^\d{5,20}$")
 
 log = logging.getLogger(__name__)
 

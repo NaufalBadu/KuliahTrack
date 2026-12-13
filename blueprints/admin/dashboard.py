@@ -1,11 +1,9 @@
-"""Area admin. Tahap 1: dashboard. Tahap 2 menambah pengelolaan akun, semester,
-katalog mata kuliah, kelas, dan jadwal."""
-from flask import Blueprint, render_template
+from flask import render_template
 
 from db import get_db_cursor
 from security import role_required
 
-bp = Blueprint("admin", __name__, url_prefix="/admin")
+from . import bp
 
 
 @bp.route("/")

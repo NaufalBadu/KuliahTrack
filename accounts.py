@@ -1,7 +1,7 @@
 """Pembuatan akun. Dipakai oleh registrasi, perintah CLI, dan (nanti) modul admin."""
 from werkzeug.security import generate_password_hash
 
-from security import EMAIL_REGEX, MIN_PASSWORD, NIM_REGEX, ROLES
+from security import EMAIL_REGEX, MIN_PASSWORD, NIDN_REGEX, NIM_REGEX, ROLES
 
 
 class AccountError(ValueError):
@@ -30,10 +30,20 @@ def create_user(cursor, *, role, nama_lengkap, email, password,
     nama_lengkap = (nama_lengkap or "").strip()
     email = (email or "").strip().lower()
 
+    prodi = (prodi or "").strip() or None
+
     if role not in ROLES:
         raise AccountError("Role tidak valid.")
     if not nama_lengkap or not email or not password:
         raise AccountError("Nama, email, dan password wajib diisi.")
+    if len(nama_lengkap) > 100:
+        raise AccountError("Nama lengkap maksimal 100 karakter.")
+    if len(email) > 120:
+        raise AccountError("Email maksimal 120 karakter.")
+    if prodi and len(prodi) > 100:
+        raise AccountError("Program studi maksimal 100 karakter.")
+    if angkatan is not None and not 2000 <= angkatan <= 2100:
+        raise AccountError("Angkatan harus berupa tahun antara 2000 dan 2100.")
     if not EMAIL_REGEX.match(email):
         raise AccountError("Format alamat email tidak valid.")
     if len(password) < MIN_PASSWORD:
@@ -51,6 +61,8 @@ def create_user(cursor, *, role, nama_lengkap, email, password,
             raise AccountError("NIM sudah terdaftar.")
     if role == "dosen":
         nidn = (nidn or "").strip() or None
+        if nidn and not NIDN_REGEX.match(nidn):
+            raise AccountError("NIDN harus berupa angka (5-20 digit).")
         if nidn and nidn_exists(cursor, nidn):
             raise AccountError("NIDN sudah terdaftar.")
 

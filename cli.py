@@ -4,14 +4,39 @@
   flask --app app seed-demo
 """
 import os
+from pathlib import Path
 
 import click
 
 from accounts import AccountError, create_user
-from db import get_db_cursor
+from db import get_db_connection, get_db_cursor
+
+SCHEMA_FILE = Path(__file__).resolve().parent / "migrations" / "001_schema.sql"
 
 
 def register_cli(app):
+    @app.cli.command("init-db")
+    @click.option("--yes", is_flag=True, help="Lewati pertanyaan konfirmasi.")
+    def init_db(yes):
+        """Membuat semua tabel dari migrations/001_schema.sql (MENGHAPUS data lama)."""
+        if os.environ.get("KT_ENV", "").lower() == "production" and not yes:
+            raise click.ClickException("Di production, tambahkan --yes secara sadar.")
+        if not yes:
+            click.confirm("Semua tabel KuliahTrack akan DIHAPUS lalu dibuat ulang. Lanjutkan?", abort=True)
+        baris = [b for b in SCHEMA_FILE.read_text(encoding="utf-8").splitlines() if not b.strip().startswith("--")]
+        perintah = [p.strip() for p in "\n".join(baris).split(";") if p.strip()]
+        conn = get_db_connection()
+        try:
+            cur = conn.cursor()
+            for p in perintah:
+                cur.execute(p)
+            conn.commit()
+            cur.execute("SHOW TABLES")
+            jumlah = len(cur.fetchall())
+        finally:
+            conn.close()
+        click.echo(f"Selesai: {jumlah} tabel dibuat.")
+
     @app.cli.command("create-admin")
     @click.option("--nama", prompt="Nama lengkap")
     @click.option("--email", prompt="Email")

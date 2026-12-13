@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pagination, empty_state with context %}
+{% block title %}Mata Kuliah — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="kt-page-title">Katalog Mata Kuliah</h1>
+    <p class="kt-page-subtitle">Daftar mata kuliah resmi. Pelaksanaannya per semester diatur lewat menu Kelas.</p>
+  </div>
+  <a href="{{ url_for('admin.matkul_new') }}" class="kt-btn-primary text-decoration-none"><i class="bi bi-plus-lg"></i> Tambah Mata Kuliah</a>
+</div>
+
+<form method="GET" class="kt-card kt-card-body mb-3 row g-2 align-items-end">
+  <div class="col-md-9">
+    <label class="kt-label">Cari</label>
+    <input type="search" name="q" value="{{ q }}" class="form-control kt-input" placeholder="Kode atau nama mata kuliah">
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button type="submit" class="kt-btn-primary flex-fill">Cari</button>
+    <a href="{{ url_for('admin.matkul_list') }}" class="kt-btn-secondary text-decoration-none">Reset</a>
+  </div>
+</form>
+
+<div class="kt-card overflow-hidden">
+  {% if daftar %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead><tr><th>Kode</th><th>Nama Mata Kuliah</th><th>SKS</th><th>Kelas</th><th class="text-end">Aksi</th></tr></thead>
+      <tbody>
+        {% for m in daftar %}
+        <tr>
+          <td data-label="Kode"><span class="kt-pill-badge">{{ m.kode_matkul }}</span></td>
+          <td data-label="Nama" class="fw-semibold">{{ m.nama_matkul }}</td>
+          <td data-label="SKS">{{ m.sks }} SKS</td>
+          <td data-label="Kelas">{{ m.jumlah_kelas }}</td>
+          <td data-label="Aksi" class="text-end">
+            <div class="d-inline-flex gap-2">
+              <a class="kt-btn-action-edit text-decoration-none" href="{{ url_for('admin.matkul_edit', id_matkul=m.id_matkul) }}">Ubah</a>
+              <button type="button" class="kt-btn-action-delete"
+                      data-delete-url="{{ url_for('admin.matkul_delete', id_matkul=m.id_matkul) }}"
+                      data-delete-name="{{ m.kode_matkul }} - {{ m.nama_matkul }}"
+                      data-delete-note="Mata kuliah yang sudah memiliki kelas tidak dapat dihapus.">Hapus</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination(p) }}
+  {% else %}
+    {{ empty_state('bi-journal-bookmark', 'Belum ada mata kuliah', 'Tambahkan mata kuliah pertama untuk mulai membuat kelas.') }}
+  {% endif %}
+</div>
+{% endblock %}
