@@ -5,18 +5,41 @@
 {% block content %}
 <div class="mb-4">
   <h1 class="kt-page-title">Dashboard Mahasiswa</h1>
-  <p class="kt-page-subtitle">Selamat datang, {{ current_user.nama_lengkap }}</p>
+  <p class="kt-page-subtitle">
+    Selamat datang, {{ current_user.nama_lengkap }}
+    {% if tahun %}&middot; Semester {{ tahun.nama }} {{ tahun.semester }}{% endif %}
+  </p>
 </div>
 
 <div class="row g-3 mb-4">
   {{ stat_card('Kelas Diikuti', stat.kelas, 'Semester berjalan', 'bi-people', 'rgba(79, 70, 229, 0.16)', '#818cf8') }}
+  {{ stat_card('Total SKS', stat.sks, 'Dari KRS semester ini', 'bi-journal-check', 'rgba(14, 165, 233, 0.16)', '#38bdf8') }}
   {{ stat_card('Tugas Belum Dikumpul', stat.belum_dikumpul, 'Dari dosen, belum lewat tenggat', 'bi-clock', 'rgba(245, 158, 11, 0.16)', '#fbbf24', 'text-warning') }}
   {{ stat_card('Rata-rata Nilai', stat.rata_nilai if stat.rata_nilai is not none else '-', 'Dari tugas yang sudah dinilai', 'bi-award', 'rgba(16, 185, 129, 0.16)', '#34d399') }}
 </div>
 
 <div class="kt-card">
+  <div class="kt-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold">Jadwal Hari Ini ({{ hari }})</span>
+    <a href="{{ url_for('mahasiswa.jadwal') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);">Jadwal lengkap</a>
+  </div>
   <div class="kt-card-body">
-    {{ empty_state('bi-calendar-check', 'Belum ada kelas', 'Kelas dan jadwal resmi akan muncul di sini setelah Anda terdaftar pada sebuah kelas.') }}
+    {% if sesi_hari_ini %}
+      {% for s in sesi_hari_ini %}
+      <div class="p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft); border-left: 3px solid var(--kt-primary-text);">
+        <div class="small fw-bold" style="color: var(--kt-primary-text);">{{ s.jam_mulai|jam }} - {{ s.jam_selesai|jam }}</div>
+        <div class="fw-semibold">{{ s.kode_matkul }} &middot; {{ s.nama_matkul }}</div>
+        <div class="small" style="color: var(--kt-text-muted);">Kelas {{ s.kode_kelas }} &middot; {{ s.ruangan }} &middot; {{ s.dosen }}</div>
+      </div>
+      {% endfor %}
+    {% elif not tahun %}
+      {{ empty_state('bi-calendar-x', 'Belum ada semester aktif', 'Admin belum mengaktifkan tahun akademik.') }}
+    {% elif stat.kelas == 0 %}
+      {{ empty_state('bi-journal-plus', 'Belum ada kelas', 'Ambil kelas di menu KRS agar jadwalmu muncul di sini.') }}
+      <div class="text-center pb-3"><a href="{{ url_for('mahasiswa.krs') }}" class="kt-btn-primary text-decoration-none">Buka KRS</a></div>
+    {% else %}
+      {{ empty_state('bi-emoji-smile', 'Tidak ada kuliah hari ini', 'Gunakan waktunya untuk mengerjakan tugas.') }}
+    {% endif %}
   </div>
 </div>
 {% endblock %}

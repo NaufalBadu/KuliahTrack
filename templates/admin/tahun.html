@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}Tahun Akademik — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="kt-page-title">Tahun Akademik</h1>
+  <p class="kt-page-subtitle">Hanya satu tahun akademik yang dapat aktif. Kelas dan KRS mengikuti tahun akademik aktif.</p>
+</div>
+
+<div class="kt-card mb-4">
+  <div class="kt-card-header"><span class="fw-bold">Tambah Tahun Akademik</span></div>
+  <div class="kt-card-body">
+    <form method="POST" action="{{ url_for('admin.tahun_new') }}" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-4">
+        <label class="kt-label">Tahun Akademik</label>
+        <input type="text" name="nama" class="form-control kt-input" placeholder="2026/2027" pattern="[0-9]{4}/[0-9]{4}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="kt-label">Semester</label>
+        <select name="semester" class="form-select kt-input" required>
+          <option value="Ganjil">Ganjil</option>
+          <option value="Genap">Genap</option>
+        </select>
+      </div>
+      <div class="col-md-4"><button type="submit" class="kt-btn-primary w-100">Tambah</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="kt-card overflow-hidden">
+  {% if daftar %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead><tr><th>Tahun Akademik</th><th>Semester</th><th>Kelas</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+      <tbody>
+        {% for t in daftar %}
+        <tr>
+          <td data-label="Tahun" class="fw-semibold">{{ t.nama }}</td>
+          <td data-label="Semester">{{ t.semester }}</td>
+          <td data-label="Kelas">{{ t.jumlah_kelas }}</td>
+          <td data-label="Status">
+            {% if t.is_aktif %}<span class="badge text-bg-success">Aktif</span>{% else %}<span class="badge text-bg-secondary">Tidak aktif</span>{% endif %}
+          </td>
+          <td data-label="Aksi" class="text-end">
+            <div class="d-inline-flex gap-2">
+              {% if not t.is_aktif %}
+              <form method="POST" action="{{ url_for('admin.tahun_activate', id_tahun=t.id_tahun) }}" class="d-inline m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="kt-btn-action-edit">Jadikan Aktif</button>
+              </form>
+              <button type="button" class="kt-btn-action-delete"
+                      data-delete-url="{{ url_for('admin.tahun_delete', id_tahun=t.id_tahun) }}"
+                      data-delete-name="Tahun akademik {{ t.nama }} {{ t.semester }}"
+                      data-delete-note="Hanya tahun akademik tanpa kelas yang dapat dihapus.">Hapus</button>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('bi-calendar3', 'Belum ada tahun akademik', 'Tambahkan tahun akademik pertama, lalu jadikan aktif.') }}
+  {% endif %}
+</div>
+{% endblock %}

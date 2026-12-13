@@ -1,0 +1,63 @@
+"""Fungsi bantu umum: paginasi, pembersihan input, dan format jam."""
+import re
+from datetime import datetime, time, timedelta
+
+from flask import request
+
+PER_PAGE = 10
+
+
+def current_page():
+    try:
+        return max(1, int(request.args.get("page", 1)))
+    except ValueError:
+        return 1
+
+
+def paginate(total, page, per_page=PER_PAGE):
+    pages = max(1, (total + per_page - 1) // per_page)
+    page = min(page, pages)
+    return {
+        "page": page, "pages": pages, "per_page": per_page, "total": total,
+        "offset": (page - 1) * per_page, "has_prev": page > 1, "has_next": page < pages,
+    }
+
+
+def clean(value):
+    """Rapikan spasi: hapus spasi di ujung dan ubah spasi ganda menjadi satu."""
+    return re.sub(r"\s+", " ", (value or "").strip())
+
+
+def parse_int(value):
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_time(value):
+    """Menerima 'HH:MM' atau 'HH:MM:SS'. Mengembalikan datetime.time atau None."""
+    for fmt in ("%H:%M", "%H:%M:%S"):
+        try:
+            return datetime.strptime((value or "").strip(), fmt).time()
+        except ValueError:
+            continue
+    return None
+
+
+def fmt_time(value):
+    """Ubah nilai TIME dari MySQL (timedelta/time/str) menjadi 'HH:MM'."""
+    if isinstance(value, timedelta):
+        total = int(value.total_seconds())
+        return f"{total // 3600:02d}:{(total % 3600) // 60:02d}"
+    if isinstance(value, time):
+        return value.strftime("%H:%M")
+    return str(value)[:5] if value is not None else ""
+
+
+NAMA_HARI = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+
+
+def hari_ini():
+    """Nama hari ini dalam bahasa Indonesia (Senin sampai Minggu)."""
+    return NAMA_HARI[datetime.now().weekday()]

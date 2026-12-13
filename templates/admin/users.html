@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pagination, status_badge, empty_state with context %}
+{% block title %}Pengguna — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="kt-page-title">Pengelolaan Pengguna</h1>
+    <p class="kt-page-subtitle">Kelola akun admin, dosen, dan mahasiswa. Akun tidak dihapus, hanya dinonaktifkan.</p>
+  </div>
+  <a href="{{ url_for('admin.user_new') }}" class="kt-btn-primary text-decoration-none"><i class="bi bi-plus-lg"></i> Tambah Pengguna</a>
+</div>
+
+<form method="GET" class="kt-card kt-card-body mb-3 row g-2 align-items-end">
+  <div class="col-md-5">
+    <label class="kt-label">Cari</label>
+    <input type="search" name="q" value="{{ q }}" class="form-control kt-input" placeholder="Nama, email, NIM, atau NIDN">
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="kt-label">Role</label>
+    <select name="role" class="form-select kt-input">
+      <option value="">Semua</option>
+      {% for r in roles %}<option value="{{ r }}" {% if role == r %}selected{% endif %}>{{ r|capitalize }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="kt-label">Status</label>
+    <select name="status" class="form-select kt-input">
+      <option value="">Semua</option>
+      <option value="aktif" {% if status == 'aktif' %}selected{% endif %}>Aktif</option>
+      <option value="nonaktif" {% if status == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
+    </select>
+  </div>
+  <div class="col-md-3 d-flex gap-2">
+    <button type="submit" class="kt-btn-primary flex-fill">Cari</button>
+    <a href="{{ url_for('admin.users_list') }}" class="kt-btn-secondary text-decoration-none">Reset</a>
+  </div>
+</form>
+
+<div class="kt-card overflow-hidden">
+  {% if daftar %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead>
+        <tr><th>Nama</th><th>Email</th><th>Role</th><th>NIM / NIDN</th><th>Prodi</th><th>Status</th><th class="text-end">Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for u in daftar %}
+        <tr>
+          <td data-label="Nama" class="fw-semibold">{{ u.nama_lengkap }}</td>
+          <td data-label="Email">{{ u.email }}</td>
+          <td data-label="Role"><span class="kt-pill-badge">{{ u.role }}</span></td>
+          <td data-label="NIM / NIDN">{{ u.nim or u.nidn or '-' }}</td>
+          <td data-label="Prodi">{{ u.prodi or '-' }}</td>
+          <td data-label="Status">{{ status_badge(u.status) }}</td>
+          <td data-label="Aksi" class="text-end">
+            <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
+              <a class="kt-btn-action-edit text-decoration-none" href="{{ url_for('admin.user_edit', id_user=u.id_user) }}">Ubah</a>
+              {% if u.id_user != current_user.id_user %}
+              <form method="POST" action="{{ url_for('admin.user_toggle', id_user=u.id_user) }}" class="d-inline m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="kt-btn-action-edit">{{ 'Nonaktifkan' if u.status == 'aktif' else 'Aktifkan' }}</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin.user_reset', id_user=u.id_user) }}" class="d-inline m-0"
+                    onsubmit="return confirm('Buat password sementara baru untuk {{ u.nama_lengkap|e }}? Password lama tidak berlaku lagi.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="kt-btn-action-edit">Reset Password</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination(p) }}
+  {% else %}
+    {{ empty_state('bi-people', 'Tidak ada pengguna', 'Ubah kata kunci pencarian atau tambahkan pengguna baru.') }}
+  {% endif %}
+</div>
+{% endblock %}

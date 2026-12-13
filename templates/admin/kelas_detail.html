@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}{{ kelas.kode_matkul }} Kelas {{ kelas.kode_kelas }} — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a href="{{ url_for('admin.kelas_list') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> Daftar Kelas</a>
+    <h1 class="kt-page-title mt-1">{{ kelas.kode_matkul }} - {{ kelas.nama_matkul }} <span class="kt-pill-badge">Kelas {{ kelas.kode_kelas }}</span></h1>
+    <p class="kt-page-subtitle">
+      {{ kelas.tahun }} {{ kelas.semester }}{% if kelas.is_aktif %} (aktif){% endif %} &middot; Dosen: {{ kelas.dosen }} &middot;
+      {{ kelas.sks }} SKS &middot; Peserta {{ kelas.peserta }} / {{ kelas.kapasitas }}
+    </p>
+  </div>
+  <a href="{{ url_for('admin.kelas_edit', id_kelas=kelas.id_kelas) }}" class="kt-btn-secondary text-decoration-none">Ubah Kelas</a>
+</div>
+
+<div class="kt-card mb-4">
+  <div class="kt-card-header"><span class="fw-bold">Tambah Jadwal Pertemuan</span></div>
+  <div class="kt-card-body">
+    <form method="POST" action="{{ url_for('admin.jadwal_new', id_kelas=kelas.id_kelas) }}" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-6 col-md-2">
+        <label class="kt-label">Hari</label>
+        <select name="hari" class="form-select kt-input" required>
+          {% for h in hari_list %}<option value="{{ h }}" {% if form.hari == h %}selected{% endif %}>{{ h }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="kt-label">Jam Mulai</label>
+        <input type="time" name="jam_mulai" class="form-control kt-input" value="{{ form.jam_mulai or '' }}" required>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="kt-label">Jam Selesai</label>
+        <input type="time" name="jam_selesai" class="form-control kt-input" value="{{ form.jam_selesai or '' }}" required>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="kt-label">Ruangan</label>
+        <input type="text" name="ruangan" class="form-control kt-input" value="{{ form.ruangan or '' }}" maxlength="50" placeholder="R 2.1" required>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="kt-label">Jenis</label>
+        <select name="jenis_pertemuan" class="form-select kt-input">
+          {% for j in jenis_list %}<option value="{{ j }}" {% if form.jenis_pertemuan == j %}selected{% endif %}>{{ j }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2"><button type="submit" class="kt-btn-primary w-100">Tambah</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="kt-card overflow-hidden">
+  <div class="kt-card-header"><span class="fw-bold">Jadwal Pertemuan Mingguan</span></div>
+  {% if jadwal %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead><tr><th>Hari</th><th>Waktu</th><th>Ruangan</th><th>Jenis</th><th class="text-end">Aksi</th></tr></thead>
+      <tbody>
+        {% for j in jadwal %}
+        <tr>
+          <td data-label="Hari" class="fw-semibold">{{ j.hari }}</td>
+          <td data-label="Waktu">{{ j.jam_mulai|jam }} - {{ j.jam_selesai|jam }}</td>
+          <td data-label="Ruangan">{{ j.ruangan }}</td>
+          <td data-label="Jenis"><span class="kt-pill-badge">{{ j.jenis_pertemuan }}</span></td>
+          <td data-label="Aksi" class="text-end">
+            <div class="d-inline-flex gap-2">
+              <a class="kt-btn-action-edit text-decoration-none" href="{{ url_for('admin.jadwal_edit', id_jadwal=j.id_jadwal) }}">Ubah</a>
+              <button type="button" class="kt-btn-action-delete"
+                      data-delete-url="{{ url_for('admin.jadwal_delete', id_jadwal=j.id_jadwal) }}"
+                      data-delete-name="Jadwal {{ j.hari }} {{ j.jam_mulai|jam }}-{{ j.jam_selesai|jam }}"
+                      data-delete-note="">Hapus</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('bi-calendar-week', 'Belum ada jadwal', 'Tambahkan pertemuan mingguan lewat formulir di atas. Sistem menolak jadwal yang bentrok.') }}
+  {% endif %}
+</div>
+<div class="kt-card overflow-hidden mt-4">
+  <div class="kt-card-header"><span class="fw-bold">Peserta Kelas ({{ peserta|length }})</span></div>
+  {% if peserta %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead><tr><th>No</th><th>NIM</th><th>Nama</th></tr></thead>
+      <tbody>
+        {% for m in peserta %}
+        <tr><td data-label="No">{{ loop.index }}</td><td data-label="NIM">{{ m.nim }}</td><td data-label="Nama" class="fw-semibold">{{ m.nama_lengkap }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('bi-person-plus', 'Belum ada peserta', 'Mahasiswa mengambil kelas ini sendiri lewat menu KRS.') }}
+  {% endif %}
+</div>
+{% endblock %}

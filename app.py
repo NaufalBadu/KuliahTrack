@@ -10,6 +10,7 @@ from blueprints import admin, auth, dosen, mahasiswa
 from cli import register_cli
 from dotenv import load_dotenv
 from security import init_security, wants_json
+from utils import fmt_time
 
 load_dotenv()
 
@@ -34,6 +35,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     init_security(app)
+    app.jinja_env.filters["jam"] = fmt_time
     for module in (auth, admin, dosen, mahasiswa):
         app.register_blueprint(module.bp)
     register_error_handlers(app)
@@ -41,10 +43,10 @@ def create_app(test_config=None):
     return app
 
 
-def _error_page(code, title, message):
+def _error_page(code, title, message, detail=None):
     if wants_json():
         return jsonify({"success": False, "message": message}), code
-    return render_template("error.html", code=code, title=title, message=message), code
+    return render_template("error.html", code=code, title=title, message=message, detail=detail), code
 
 
 def register_error_handlers(app):
@@ -67,7 +69,11 @@ def register_error_handlers(app):
     @app.errorhandler(mysql.connector.Error)
     def db_error(err):
         app.logger.error("Database error: %s", err)
-        return _error_page(500, "Gangguan Basis Data", "Sistem tidak dapat terhubung ke server MySQL saat ini. Pastikan layanan database aktif lalu muat ulang halaman.")
+        # Kode galat selalu ditampilkan agar mudah dilacak. Pesan lengkap hanya saat FLASK_DEBUG=True.
+        detail = f"Kode galat MySQL: {getattr(err, 'errno', '?')}"
+        if app.debug:
+            detail += f" | {err}"
+        return _error_page(500, "Gangguan Basis Data", "Sistem tidak dapat memproses permintaan ke database. Pastikan MySQL aktif dan skema sudah diimpor (flask --app app init-db).", detail)
 
     @app.errorhandler(500)
     def internal_error(_):

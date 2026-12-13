@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Ubah Jadwal — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('admin.kelas_detail', id_kelas=kelas.id_kelas) }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> {{ kelas.kode_matkul }} Kelas {{ kelas.kode_kelas }}</a>
+  <h1 class="kt-page-title mt-1">Ubah Jadwal Pertemuan</h1>
+</div>
+<div class="kt-card">
+  <div class="kt-card-body">
+    <form method="POST" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-6 col-md-3">
+        <label class="kt-label">Hari</label>
+        <select name="hari" class="form-select kt-input" required>
+          {% for h in hari_list %}<option value="{{ h }}" {% if form.hari == h %}selected{% endif %}>{{ h }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="kt-label">Jam Mulai</label>
+        <input type="time" name="jam_mulai" class="form-control kt-input" value="{{ form.jam_mulai|jam }}" required>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="kt-label">Jam Selesai</label>
+        <input type="time" name="jam_selesai" class="form-control kt-input" value="{{ form.jam_selesai|jam }}" required>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="kt-label">Ruangan</label>
+        <input type="text" name="ruangan" class="form-control kt-input" value="{{ form.ruangan or '' }}" maxlength="50" required>
+      </div>
+      <div class="col-md-3">
+        <label class="kt-label">Jenis</label>
+        <select name="jenis_pertemuan" class="form-select kt-input">
+          {% for j in jenis_list %}<option value="{{ j }}" {% if form.jenis_pertemuan == j %}selected{% endif %}>{{ j }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('admin.kelas_detail', id_kelas=kelas.id_kelas) }}" class="kt-btn-secondary text-decoration-none">Batal</a>
+        <button type="submit" class="kt-btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

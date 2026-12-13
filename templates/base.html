@@ -28,13 +28,23 @@
         <ul class="navbar-nav mx-auto gap-1">
           {# Daftar menu per role. Tambahkan menu baru di sini setiap tahap selesai. #}
           {% set nav_items = {
-            'admin':     [('admin.dashboard', 'Dashboard')],
-            'dosen':     [('dosen.dashboard', 'Dashboard')],
-            'mahasiswa': [('mahasiswa.dashboard', 'Dashboard')],
+            'admin': [
+              ('admin.dashboard',   'Dashboard',      ('admin.dashboard',)),
+              ('admin.users_list',  'Pengguna',       ('admin.user',)),
+              ('admin.tahun_list',  'Tahun Akademik', ('admin.tahun',)),
+              ('admin.matkul_list', 'Mata Kuliah',    ('admin.matkul',)),
+              ('admin.kelas_list',  'Kelas',          ('admin.kelas', 'admin.jadwal')),
+            ],
+            'dosen':     [('dosen.dashboard', 'Dashboard', ('dosen.dashboard',))],
+            'mahasiswa': [
+              ('mahasiswa.dashboard', 'Dashboard', ('mahasiswa.dashboard',)),
+              ('mahasiswa.krs',       'KRS',       ('mahasiswa.krs',)),
+              ('mahasiswa.jadwal',    'Jadwal',    ('mahasiswa.jadwal',)),
+            ],
           }[current_user.role] %}
-          {% for endpoint, label in nav_items %}
+          {% for endpoint, label, prefixes in nav_items %}
           <li class="nav-item">
-            <a class="nav-link kt-nav-link {% if request.endpoint == endpoint %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+            <a class="nav-link kt-nav-link {% if request.endpoint and request.endpoint.startswith(prefixes) %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
           </li>
           {% endfor %}
         </ul>
@@ -108,5 +118,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

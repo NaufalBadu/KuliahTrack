@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tambah' if mode == 'baru' else 'Ubah' }} Mata Kuliah — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="kt-page-title">{{ 'Tambah Mata Kuliah' if mode == 'baru' else 'Ubah Mata Kuliah' }}</h1>
+</div>
+<div class="kt-card">
+  <div class="kt-card-body">
+    <form method="POST" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-3">
+        <label class="kt-label">Kode</label>
+        <input type="text" name="kode_matkul" class="form-control kt-input" value="{{ form.kode_matkul or '' }}" placeholder="IF101" maxlength="20" required>
+      </div>
+      <div class="col-md-7">
+        <label class="kt-label">Nama Mata Kuliah</label>
+        <input type="text" name="nama_matkul" class="form-control kt-input" value="{{ form.nama_matkul or '' }}" maxlength="120" required>
+      </div>
+      <div class="col-md-2">
+        <label class="kt-label">SKS</label>
+        <input type="number" name="sks" class="form-control kt-input" value="{{ form.sks or '' }}" min="1" max="12" required>
+      </div>
+      <div class="col-12">
+        <label class="kt-label">Deskripsi (opsional)</label>
+        <textarea name="deskripsi" rows="3" class="form-control kt-input" maxlength="2000">{{ form.deskripsi or '' }}</textarea>
+      </div>
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('admin.matkul_list') }}" class="kt-btn-secondary text-decoration-none">Batal</a>
+        <button type="submit" class="kt-btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
