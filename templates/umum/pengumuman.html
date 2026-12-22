@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state, pagination %}
+{% block title %}Pengumuman — KuliahTrack{% endblock %}
+{% block content %}
+<h1 class="kt-page-title mb-4">Pengumuman</h1>
+{% if current_user.role != 'mahasiswa' %}
+<div class="kt-card mb-4"><div class="kt-card-body">
+  <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if current_user.role == 'dosen' %}
+    <label class="kt-label" for="id_kelas">Kelas</label>
+    <select class="kt-select mb-3" name="id_kelas" id="id_kelas" required>
+      {% for k in kelas %}<option value="{{ k.id_kelas }}" {% if form.id_kelas == k.id_kelas|string %}selected{% endif %}>{{ k.kode_matkul }} {{ k.kode_kelas }} ({{ k.tahun }} {{ k.semester }})</option>{% endfor %}
+    </select>
+    {% else %}<p class="small" style="color: var(--kt-text-muted);">Pengumuman admin dikirim ke semua pengguna.</p>{% endif %}
+    <label class="kt-label" for="judul">Judul</label>
+    <input class="kt-input mb-3" name="judul" id="judul" maxlength="150" value="{{ form.judul or '' }}" required>
+    <label class="kt-label" for="isi">Isi</label>
+    <textarea class="kt-input mb-3" name="isi" id="isi" rows="4" maxlength="5000" required>{{ form.isi or '' }}</textarea>
+    <button class="kt-btn-primary" type="submit">Terbitkan</button>
+  </form>
+</div></div>
+{% endif %}
+{% for a in daftar %}
+<div class="kt-card mb-3"><div class="kt-card-body">
+  <div class="d-flex justify-content-between gap-2">
+    <h2 class="h5 fw-bold mb-1">{{ a.judul }}</h2>
+    {% if current_user.role == 'admin' or a.id_user == current_user.id_user %}
+    <button type="button" class="kt-btn-action-delete" data-delete-url="{{ url_for('umum.pengumuman_hapus', id_pengumuman=a.id_pengumuman) }}" data-delete-name="{{ a.judul }}">Hapus</button>
+    {% endif %}
+  </div>
+  <div class="small mb-2" style="color: var(--kt-text-muted);">{{ a.pembuat }} &middot; {{ a.kode_matkul ~ ' ' ~ a.kode_kelas if a.kode_matkul else 'Umum' }} &middot; {{ a.created_at|waktu }}</div>
+  <div style="white-space: pre-wrap;">{{ a.isi }}</div>
+</div></div>
+{% else %}
+  {{ empty_state('bi-megaphone', 'Belum ada pengumuman', 'Pengumuman terbaru akan muncul di sini.') }}
+{% endfor %}
+{{ pagination(p) }}
+{% endblock %}

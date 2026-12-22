@@ -7,6 +7,7 @@ from decimal import Decimal
 from flask import Response, abort, flash, redirect, render_template, request, url_for
 
 from db import get_db_cursor
+from notifikasi import kirim_ke_mahasiswa
 from security import audit, role_required
 from uploads import send_upload
 
@@ -31,7 +32,7 @@ def _get_pengumpulan_milik(cur, id_pengumpulan, id_dosen):
         """
         SELECT p.id_pengumpulan, p.id_tugas, p.isi_jawaban, p.file_path, p.file_asli, p.waktu_kumpul, p.status,
                p.nilai, p.feedback, t.judul, t.tenggat_waktu, t.id_kelas, k.kode_kelas, mk.kode_matkul,
-               m.nim, u.nama_lengkap
+               m.id_mahasiswa, m.nim, u.nama_lengkap
         FROM pengumpulan_tugas p
         JOIN tugas t ON t.id_tugas = p.id_tugas
         JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas AND k.id_dosen = %s
@@ -70,6 +71,8 @@ def nilai_form(id_pengumpulan):
                 "UPDATE pengumpulan_tugas SET nilai = %s, feedback = %s, dinilai_oleh = %s, dinilai_pada = NOW() "
                 "WHERE id_pengumpulan = %s", (nilai, form["feedback"] or None, dosen["id_dosen"], id_pengumpulan))
         audit("nilai_diberikan", "pengumpulan_tugas", id_pengumpulan, f"{p['nim']} - {p['judul']}: {nilai}")
+        kirim_ke_mahasiswa(p["id_mahasiswa"], f"Nilai tugas {p['judul']} sudah tersedia.",
+                           url_for("mahasiswa.tugas_detail", id_tugas=p["id_tugas"]))
         flash(f"Nilai {p['nama_lengkap']} disimpan ({nilai}).", "success")
         return redirect(url_for("dosen.tugas_detail", id_tugas=p["id_tugas"]))
     return render_template("dosen/nilai_form.html", p=p, form=form)
@@ -108,7 +111,12 @@ def rekap(id_kelas):
     with get_db_cursor() as (_, cur):
         kelas = get_kelas_milik(cur, id_kelas, get_dosen(cur)["id_dosen"])
         peserta, tugas = _data_rekap(cur, id_kelas)
-    return render_template("dosen/rekap.html", kelas=kelas, peserta=peserta, tugas=tugas)
+    data_grafik = []
+    for i, t in enumerate(tugas):
+        nilai = [m["sel"][i]["nilai"] for m in peserta if m["sel"][i] and m["sel"][i]["nilai"] is not None]
+        if nilai:
+            data_grafik.append([t["judul"], round(float(sum(nilai)) / len(nilai), 2)])
+    return render_template("dosen/rekap.html", kelas=kelas, peserta=peserta, tugas=tugas, data_grafik=data_grafik)
 
 
 def _aman_csv(nilai):

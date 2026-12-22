@@ -30,4 +30,15 @@ def dashboard():
             """
         )
         log_terbaru = cur.fetchall()
-    return render_template("admin/dashboard.html", stat=stat, tahun_aktif=tahun_aktif, log_terbaru=log_terbaru)
+    with get_db_cursor() as (_, cur):
+        cur.execute(
+            """
+            SELECT CONCAT(mk.kode_matkul, ' ', k.kode_kelas) AS label, COUNT(pk.id_peserta) AS n
+            FROM kelas_kuliah k
+            JOIN tahun_akademik t ON t.id_tahun = k.id_tahun AND t.is_aktif = 1
+            JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul
+            LEFT JOIN peserta_kelas pk ON pk.id_kelas = k.id_kelas AND pk.status = 'aktif'
+            GROUP BY k.id_kelas, mk.kode_matkul, k.kode_kelas ORDER BY mk.kode_matkul, k.kode_kelas
+            """)
+        data_grafik = [[r["label"], r["n"]] for r in cur.fetchall()]
+    return render_template("admin/dashboard.html", data_grafik=data_grafik, stat=stat, tahun_aktif=tahun_aktif, log_terbaru=log_terbaru)

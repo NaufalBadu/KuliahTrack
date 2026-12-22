@@ -1,0 +1,10 @@
+{% macro grafik(judul, data, maks=none) %}
+{% if data %}
+<div class="kt-card mt-4">
+  <div class="kt-card-header"><span class="fw-bold">{{ judul }}</span></div>
+  <div class="kt-card-body" style="height: 300px;">
+    <canvas role="img" aria-label="{{ judul }}" data-grafik="{{ data|tojson|forceescape }}" data-maks="{{ maks or '' }}"></canvas>
+  </div>
+</div>
+{% endif %}
+{% endmacro %}

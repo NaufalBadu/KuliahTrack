@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state, pagination %}
+{% block title %}Materi — KuliahTrack{% endblock %}
+{% block content %}
+<h1 class="kt-page-title mb-4">Materi Kuliah</h1>
+{% for k in kelas %}
+<a href="{{ url_for('umum.materi', id_kelas=k.id_kelas) }}" class="kt-card d-block text-decoration-none mb-3" style="color: var(--kt-text);">
+  <div class="kt-card-body">
+    <div class="fw-semibold">{{ k.kode_matkul }} - {{ k.nama_matkul }} (Kelas {{ k.kode_kelas }})</div>
+    <div class="small" style="color: var(--kt-text-muted);">{{ k.tahun }} {{ k.semester }} &middot; {{ k.jumlah_materi }} materi</div>
+  </div>
+</a>
+{% else %}
+  {{ empty_state('bi-folder', 'Belum ada kelas', 'Materi muncul setelah Anda memiliki kelas.') }}
+{% endfor %}
+{% endblock %}
