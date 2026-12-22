@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}Kelas Saya — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="kt-page-title">Kelas yang Saya Ampu</h1>
+  <p class="kt-page-subtitle">Kelas ditetapkan oleh admin. Buka kelas untuk membuat tugas dan menilai.</p>
+</div>
+
+<form method="GET" class="kt-card kt-card-body mb-3 row g-2 align-items-end">
+  <div class="col-md-9">
+    <label class="kt-label">Tahun Akademik</label>
+    <select name="tahun" class="form-select kt-input" onchange="this.form.submit()">
+      <option value="semua" {% if tahun == 'semua' %}selected{% endif %}>Semua</option>
+      {% for t in semua_tahun %}<option value="{{ t.id_tahun }}" {% if tahun == t.id_tahun|string %}selected{% endif %}>{{ t.nama }} {{ t.semester }}{% if t.is_aktif %} (aktif){% endif %}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><button type="submit" class="kt-btn-primary w-100">Tampilkan</button></div>
+</form>
+
+<div class="kt-card overflow-hidden">
+  {% if daftar %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead><tr><th>Mata Kuliah</th><th>Kelas</th><th>Semester</th><th>Jadwal</th><th>Peserta</th><th>Tugas</th><th class="text-end">Aksi</th></tr></thead>
+      <tbody>
+        {% for k in daftar %}
+        <tr>
+          <td data-label="Mata Kuliah"><span class="kt-pill-badge">{{ k.kode_matkul }}</span> <span class="fw-semibold">{{ k.nama_matkul }}</span></td>
+          <td data-label="Kelas">{{ k.kode_kelas }}</td>
+          <td data-label="Semester">{{ k.tahun }} {{ k.semester }}</td>
+          <td data-label="Jadwal" class="small">{{ k.jadwal }}</td>
+          <td data-label="Peserta">{{ k.peserta }} / {{ k.kapasitas }}</td>
+          <td data-label="Tugas">{{ k.jumlah_tugas }}</td>
+          <td data-label="Aksi" class="text-end"><a class="kt-btn-action-edit text-decoration-none" href="{{ url_for('dosen.kelas_detail', id_kelas=k.id_kelas) }}">Buka</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('bi-journal-text', 'Tidak ada kelas', 'Belum ada kelas yang ditetapkan untuk Anda pada tahun akademik ini.') }}
+  {% endif %}
+</div>
+{% endblock %}

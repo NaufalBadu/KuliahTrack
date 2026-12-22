@@ -14,9 +14,39 @@
   {{ stat_card('Perlu Dinilai', stat.perlu_dinilai, 'Pengumpulan tanpa nilai', 'bi-pencil-square', 'rgba(245, 158, 11, 0.16)', '#fbbf24', 'text-warning') }}
 </div>
 
-<div class="kt-card">
-  <div class="kt-card-body">
-    {{ empty_state('bi-journal-text', 'Belum ada kelas yang diampu', 'Kelas akan muncul di sini setelah admin menetapkan Anda sebagai dosen pengampu.') }}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="kt-card h-100">
+      <div class="kt-card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Kelas Semester Ini</span>
+        <a href="{{ url_for('dosen.kelas_list') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);">Semua kelas</a>
+      </div>
+      <div class="kt-card-body">
+        {% for k in kelas_aktif %}
+        <a href="{{ url_for('dosen.kelas_detail', id_kelas=k.id_kelas) }}" class="d-block text-decoration-none p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft); color: var(--kt-text);">
+          <div class="fw-semibold">{{ k.kode_matkul }} · {{ k.nama_matkul }} <span class="kt-pill-badge">Kelas {{ k.kode_kelas }}</span></div>
+          <div class="small" style="color: var(--kt-text-muted);">{{ k.tahun }} {{ k.semester }} · {{ k.peserta }} peserta</div>
+        </a>
+        {% else %}
+          {{ empty_state('bi-journal-text', 'Belum ada kelas semester ini', 'Kelas muncul di sini setelah admin menetapkan Anda sebagai dosen pengampu.') }}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="kt-card h-100">
+      <div class="kt-card-header"><span class="fw-bold">Pengumpulan Terbaru yang Perlu Dinilai</span></div>
+      <div class="kt-card-body">
+        {% for p in perlu_dinilai %}
+        <a href="{{ url_for('dosen.nilai_form', id_pengumpulan=p.id_pengumpulan) }}" class="d-block text-decoration-none p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft); color: var(--kt-text);">
+          <div class="fw-semibold">{{ p.nama_lengkap }}</div>
+          <div class="small" style="color: var(--kt-text-muted);">{{ p.kode_matkul }} {{ p.kode_kelas }} · {{ p.judul }} · {{ p.waktu_kumpul|waktu }}{% if p.status == 'terlambat' %} · terlambat{% endif %}</div>
+        </a>
+        {% else %}
+          {{ empty_state('bi-check2-circle', 'Tidak ada yang menunggu', 'Semua pengumpulan sudah dinilai.') }}
+        {% endfor %}
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

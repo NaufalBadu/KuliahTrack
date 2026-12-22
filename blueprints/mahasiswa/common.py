@@ -1,5 +1,5 @@
 """Fungsi bantu yang dipakai beberapa halaman mahasiswa."""
-from flask import g
+from flask import abort, g
 
 MAX_SKS = 24  # batas SKS yang boleh diambil dalam satu semester
 
@@ -7,7 +7,10 @@ MAX_SKS = 24  # batas SKS yang boleh diambil dalam satu semester
 def get_mahasiswa(cur):
     """Profil mahasiswa milik pengguna yang sedang login."""
     cur.execute("SELECT id_mahasiswa, nim FROM mahasiswa WHERE id_user = %s", (g.user["id_user"],))
-    return cur.fetchone()
+    mhs = cur.fetchone()
+    if not mhs:  # role mahasiswa tetapi profil belum ada (data tidak lengkap): tolak, jangan crash
+        abort(403, description="Profil mahasiswa untuk akun ini belum lengkap. Hubungi admin.")
+    return mhs
 
 
 def get_tahun_aktif(cur):

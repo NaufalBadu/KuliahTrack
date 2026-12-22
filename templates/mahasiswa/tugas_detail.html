@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ t.judul }} — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('mahasiswa.tugas_list') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> Daftar Tugas</a>
+  <h1 class="kt-page-title mt-1">{{ t.judul }} <span class="badge {{ t.badge }} fs-6 align-middle">{{ t.label }}</span></h1>
+  <p class="kt-page-subtitle">{{ t.kode_matkul }} - {{ t.nama_matkul }} (Kelas {{ t.kode_kelas }}) &middot; {{ t.dosen }}<br>
+    Tenggat: <strong>{{ t.tenggat_waktu|waktu }}</strong></p>
+</div>
+
+{% if t.deskripsi or nama_lampiran %}
+<div class="kt-card mb-4">
+  <div class="kt-card-header"><span class="fw-bold">Instruksi</span></div>
+  <div class="kt-card-body">
+    {% if t.deskripsi %}<div style="white-space: pre-wrap;">{{ t.deskripsi }}</div>{% endif %}
+    {% if nama_lampiran %}<div class="mt-2 small"><i class="bi bi-paperclip"></i> <a href="{{ url_for('mahasiswa.tugas_lampiran', id_tugas=t.id_tugas) }}">{{ nama_lampiran }}</a></div>{% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if t.nilai is not none %}
+<div class="alert alert-success rounded-3 border-0">
+  <div class="fw-bold fs-5">Nilai: {{ t.nilai }}</div>
+  {% if t.feedback %}<div class="mt-1" style="white-space: pre-wrap;">{{ t.feedback }}</div>{% endif %}
+</div>
+{% endif %}
+
+{% if not t.id_pengumpulan %}
+<div class="kt-card mb-4">
+  <div class="kt-card-header"><span class="fw-bold"><i class="bi bi-bell"></i> Prioritas dan Pengingat Saya</span></div>
+  <div class="kt-card-body">
+    <form method="POST" action="{{ url_for('mahasiswa.prioritas_set', id_tugas=t.id_tugas) }}" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-5">
+        <label class="kt-label">Prioritas (Matriks Eisenhower)</label>
+        <select name="prioritas" class="form-select kt-input">
+          <option value="" {% if not pp %}selected{% endif %}>Otomatis ({{ otomatis }})</option>
+          {% for p in prioritas_list %}<option value="{{ p }}" {% if pp and pp.prioritas == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="kt-label">Ingatkan saya pada</label>
+        <input type="datetime-local" name="waktu_pengingat" class="form-control kt-input" value="{{ pp.waktu_pengingat|input_waktu if pp and pp.waktu_pengingat else '' }}">
+      </div>
+      <div class="col-md-2"><button type="submit" class="kt-btn-primary w-100">Simpan</button></div>
+    </form>
+    <div class="small mt-2" style="color: var(--kt-text-muted);">Hanya terlihat olehmu. Tenggat resmi dari dosen tidak berubah. Pengingat tidak boleh melewati tenggat.</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="kt-card">
+  <div class="kt-card-header"><span class="fw-bold">Jawaban Saya</span>
+    {% if t.id_pengumpulan %}<span class="small ms-2" style="color: var(--kt-text-muted);">terakhir dikumpulkan {{ t.waktu_kumpul|waktu }}</span>{% endif %}
+  </div>
+  <div class="kt-card-body">
+    {% if terkunci %}
+      {% if t.isi_jawaban %}<div style="white-space: pre-wrap;">{{ t.isi_jawaban }}</div>{% endif %}
+      {% if t.file_asli %}<div class="mt-2 small"><i class="bi bi-paperclip"></i> <a href="{{ url_for('mahasiswa.tugas_berkas', id_tugas=t.id_tugas) }}">{{ t.file_asli }}</a></div>{% endif %}
+      <div class="small mt-3" style="color: var(--kt-text-muted);">Tugas sudah dinilai sehingga jawaban tidak dapat diubah.</div>
+    {% else %}
+    <form method="POST" action="{{ url_for('mahasiswa.tugas_kumpul', id_tugas=t.id_tugas) }}" enctype="multipart/form-data" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-12">
+        <label class="kt-label">Jawaban teks (opsional jika mengunggah berkas)</label>
+        <textarea name="isi_jawaban" rows="6" class="form-control kt-input" maxlength="10000">{{ t.isi_jawaban or '' }}</textarea>
+      </div>
+      <div class="col-12">
+        <label class="kt-label">Berkas jawaban (maksimal 10 MB)</label>
+        <input type="file" name="berkas" class="form-control kt-input">
+        <div class="small mt-1" style="color: var(--kt-text-muted);">Jenis berkas: {{ ekstensi }}</div>
+        {% if t.file_asli %}
+        <div class="small mt-2">Berkas saat ini: <a href="{{ url_for('mahasiswa.tugas_berkas', id_tugas=t.id_tugas) }}">{{ t.file_asli }}</a>
+          &middot; <label><input type="checkbox" name="hapus_berkas" value="1"> hapus berkas ini</label></div>
+        {% endif %}
+      </div>
+      <div class="col-12 d-flex justify-content-end">
+        <button type="submit" class="kt-btn-primary">{{ 'Perbarui Jawaban' if t.id_pengumpulan else 'Kumpulkan' }}</button>
+      </div>
+    </form>
+    <div class="small mt-2" style="color: var(--kt-text-muted);">Pengumpulan setelah tenggat tetap diterima dan ditandai terlambat. Jawaban bisa diperbarui sampai dinilai.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

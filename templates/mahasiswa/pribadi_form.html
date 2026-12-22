@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tambah' if mode == 'baru' else 'Ubah' }} Catatan — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('mahasiswa.pribadi_list') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> Catatan Pribadi</a>
+  <h1 class="kt-page-title mt-1">{{ 'Tambah Catatan Pribadi' if mode == 'baru' else 'Ubah Catatan Pribadi' }}</h1>
+</div>
+<div class="kt-card">
+  <div class="kt-card-body">
+    <form method="POST" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-8">
+        <label class="kt-label">Judul</label>
+        <input type="text" name="judul_tugas" class="form-control kt-input" value="{{ form.judul_tugas or '' }}" maxlength="150" required>
+      </div>
+      <div class="col-md-4">
+        <label class="kt-label">Mata Kuliah (opsional)</label>
+        <select name="id_kelas" class="form-select kt-input">
+          <option value="">Tanpa mata kuliah</option>
+          {% for k in kelas %}<option value="{{ k.id_kelas }}" {% if form.id_kelas|string == k.id_kelas|string %}selected{% endif %}>{{ k.kode_matkul }} - {{ k.nama_matkul }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="kt-label">Tenggat</label>
+        <input type="datetime-local" name="tenggat_waktu" class="form-control kt-input" value="{{ form.tenggat_waktu or '' }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="kt-label">Pengingat (opsional)</label>
+        <input type="datetime-local" name="waktu_pengingat" class="form-control kt-input" value="{{ form.waktu_pengingat or '' }}">
+      </div>
+      <div class="col-md-2">
+        <label class="kt-label">Prioritas</label>
+        <select name="tingkat_prioritas" class="form-select kt-input">
+          {% for p in prioritas_list %}<option value="{{ p }}" {% if form.tingkat_prioritas == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="kt-label">Status</label>
+        <select name="status_pengerjaan" class="form-select kt-input">
+          {% for s in status_list %}<option value="{{ s }}" {% if form.status_pengerjaan == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12">
+        <label class="kt-label">Catatan (opsional)</label>
+        <textarea name="deskripsi" rows="4" class="form-control kt-input" maxlength="2000">{{ form.deskripsi or '' }}</textarea>
+      </div>
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('mahasiswa.pribadi_list') }}" class="kt-btn-secondary text-decoration-none">Batal</a>
+        <button type="submit" class="kt-btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

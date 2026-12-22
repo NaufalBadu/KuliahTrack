@@ -2,15 +2,17 @@
 import logging
 import os
 import secrets
+from pathlib import Path
 
 import mysql.connector
 from flask import Flask, jsonify, render_template
+from werkzeug.exceptions import Forbidden
 
 from blueprints import admin, auth, dosen, mahasiswa
 from cli import register_cli
 from dotenv import load_dotenv
 from security import init_security, wants_json
-from utils import fmt_time
+from utils import fmt_datetime, fmt_time, input_datetime
 
 load_dotenv()
 
@@ -29,17 +31,26 @@ def create_app(test_config=None):
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("FLASK_COOKIE_SECURE", "False").lower() == "true",
-        MAX_CONTENT_LENGTH=10 * 1024 * 1024,  # batas unggahan 10 MB (dipakai di tahap pengumpulan tugas)
+        MAX_CONTENT_LENGTH=12 * 1024 * 1024,  # batas seluruh permintaan (berkas dibatasi 10 MB di uploads.py)
+        UPLOAD_DIR=os.environ.get("KT_UPLOAD_DIR", str(Path(__file__).resolve().parent / "uploads")),
     )
     if test_config:
         app.config.update(test_config)
 
     init_security(app)
     app.jinja_env.filters["jam"] = fmt_time
+    app.jinja_env.filters["waktu"] = fmt_datetime
+    app.jinja_env.filters["input_waktu"] = input_datetime
     for module in (auth, admin, dosen, mahasiswa):
         app.register_blueprint(module.bp)
     register_error_handlers(app)
     register_cli(app)
+
+    @app.after_request
+    def header_keamanan(resp):
+        resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        return resp
+
     return app
 
 
@@ -51,8 +62,9 @@ def _error_page(code, title, message, detail=None):
 
 def register_error_handlers(app):
     @app.errorhandler(403)
-    def forbidden(_):
-        return _error_page(403, "Akses Ditolak", "Anda tidak memiliki izin untuk membuka halaman ini.")
+    def forbidden(err):
+        pesan = err.description if err.description != Forbidden.description else "Anda tidak memiliki izin untuk membuka halaman ini."
+        return _error_page(403, "Akses Ditolak", pesan)
 
     @app.errorhandler(404)
     def not_found(_):
@@ -64,7 +76,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(413)
     def too_large(_):
-        return _error_page(413, "Berkas Terlalu Besar", "Ukuran berkas melebihi batas 10 MB.")
+        return _error_page(413, "Berkas Terlalu Besar", "Ukuran berkas melebihi batas 10 MB. Kecilkan berkas lalu coba lagi.")
 
     @app.errorhandler(mysql.connector.Error)
     def db_error(err):

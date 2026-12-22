@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}Prioritas — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="kt-page-title">Matriks Prioritas</h1>
+    <p class="kt-page-subtitle">Tugas dari dosen yang belum dikumpulkan dan catatan pribadimu, dikelompokkan menurut urgensi dan kepentingan.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('mahasiswa.pribadi_list') }}" class="kt-btn-secondary text-decoration-none">Catatan Pribadi</a>
+    <a href="{{ url_for('mahasiswa.pribadi_new') }}" class="kt-btn-primary text-decoration-none"><i class="bi bi-plus-lg"></i> Tambah Catatan</a>
+  </div>
+</div>
+
+{% if pengingat %}
+<div class="kt-card mb-4">
+  <div class="kt-card-header"><span class="fw-bold"><i class="bi bi-bell-fill text-warning"></i> Pengingat ({{ pengingat|length }})</span></div>
+  <div class="kt-card-body">
+    {% for it in pengingat %}
+    <a href="{{ it.url }}" class="d-flex justify-content-between align-items-center gap-2 text-decoration-none p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft); color: var(--kt-text);">
+      <span><span class="fw-semibold">{{ it.judul }}</span>
+        <span class="small" style="color: var(--kt-text-muted);"> &middot; {{ it.matkul if it.matkul else 'Pribadi' }} &middot; {{ it.tenggat|waktu }}</span></span>
+      <span class="badge {{ 'text-bg-danger' if it.terlambat else 'text-bg-warning' }}">{{ it.alasan }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if jumlah == 0 %}
+<div class="kt-card"><div class="kt-card-body">
+  {{ empty_state('bi-emoji-smile', 'Tidak ada yang menunggu', 'Semua tugas dari dosen sudah dikumpulkan dan tidak ada catatan pribadi yang aktif.') }}
+</div></div>
+{% else %}
+<div class="row g-3">
+  {% for nama, daftar in kelompok.items() %}
+  <div class="col-12 col-lg-6">
+    <div class="kt-card h-100">
+      <div class="kt-card-header d-flex justify-content-between align-items-center">
+        <span><span class="badge text-bg-{{ kuadran[nama].badge }}">Kuadran {{ kuadran[nama].no }}</span>
+          <span class="fw-bold ms-1">{{ nama }}</span><br><span class="small" style="color: var(--kt-text-muted);">{{ kuadran[nama].aksi }}</span></span>
+        <span class="badge text-bg-secondary">{{ daftar|length }}</span>
+      </div>
+      <div class="kt-card-body">
+        {% for it in daftar %}
+        <div class="p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft);">
+          <div class="d-flex justify-content-between gap-2">
+            <a href="{{ it.url }}" class="fw-semibold text-decoration-none" style="color: var(--kt-text);">{{ it.judul }}</a>
+            <span class="kt-pill-badge">{{ it.matkul if it.matkul else 'Pribadi' }}</span>
+          </div>
+          <div class="small {{ 'text-danger fw-semibold' if it.terlambat else '' }}" style="{{ '' if it.terlambat else 'color: var(--kt-text-muted);' }}">
+            Tenggat {{ it.tenggat|waktu }}{% if it.terlambat %} (terlewat){% endif %}{% if it.pengingat %} &middot; pengingat {{ it.pengingat|waktu }}{% endif %}
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            {% if it.tipe == 'dosen' %}
+            <form method="POST" action="{{ url_for('mahasiswa.prioritas_set', id_tugas=it.id) }}" class="d-flex gap-1 m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="dari" value="matriks">
+              <input type="hidden" name="waktu_pengingat" value="{{ it.pengingat|input_waktu }}">
+              <select name="prioritas" class="form-select form-select-sm kt-input" onchange="this.form.submit()" aria-label="Prioritas">
+                <option value="" {% if it.otomatis %}selected{% endif %}>Otomatis</option>
+                {% for p in semua_prioritas %}<option value="{{ p }}" {% if not it.otomatis and it.prioritas == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+              </select>
+            </form>
+            {% else %}
+            <form method="POST" action="{{ url_for('mahasiswa.pribadi_prioritas', id_pribadi=it.id) }}" class="d-flex gap-1 m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="dari" value="matriks">
+              <select name="prioritas" class="form-select form-select-sm kt-input" onchange="this.form.submit()" aria-label="Prioritas">
+                {% for p in semua_prioritas %}<option value="{{ p }}" {% if it.prioritas == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+              </select>
+            </form>
+            <form method="POST" action="{{ url_for('mahasiswa.pribadi_status', id_pribadi=it.id) }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="dari" value="matriks">
+              <input type="hidden" name="status_pengerjaan" value="Selesai">
+              <button type="submit" class="kt-btn-action-edit">Tandai selesai</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <div class="small text-center py-3" style="color: var(--kt-text-muted);">Kosong</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<p class="small mt-3" style="color: var(--kt-text-muted);">Tugas dosen yang belum kamu atur masuk kuadran secara otomatis: <strong>penting</strong> bila dosen menandainya Penting, <strong>mendesak</strong> bila tenggatnya dalam 72 jam.</p>
+{% endif %}
+{% endblock %}

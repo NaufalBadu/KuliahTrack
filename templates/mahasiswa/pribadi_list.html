@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}Catatan Pribadi — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="kt-page-title">Catatan Tugas Pribadi</h1>
+    <p class="kt-page-subtitle">Tugas atau rencana belajar milikmu sendiri. Tidak terlihat oleh dosen maupun mahasiswa lain.</p>
+  </div>
+  <a href="{{ url_for('mahasiswa.pribadi_new') }}" class="kt-btn-primary text-decoration-none"><i class="bi bi-plus-lg"></i> Tambah Catatan</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  {% for kunci, nama in (('aktif', 'Aktif'), ('selesai', 'Selesai'), ('semua', 'Semua')) %}
+  <a href="{{ url_for('mahasiswa.pribadi_list', status=kunci) }}" class="kt-btn-{{ 'primary' if filter_ == kunci else 'secondary' }} text-decoration-none">{{ nama }}</a>
+  {% endfor %}
+</div>
+
+<div class="kt-card overflow-hidden">
+  {% if daftar %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead><tr><th>Judul</th><th>Mata Kuliah</th><th>Tenggat</th><th>Prioritas</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+      <tbody>
+        {% for p in daftar %}
+        <tr>
+          <td data-label="Judul" class="fw-semibold">{{ p.judul_tugas }}{% if p.waktu_pengingat %} <i class="bi bi-bell text-warning" title="Pengingat {{ p.waktu_pengingat|waktu }}"></i>{% endif %}</td>
+          <td data-label="Mata Kuliah">{% if p.kode_matkul %}<span class="kt-pill-badge">{{ p.kode_matkul }}</span>{% else %}-{% endif %}</td>
+          <td data-label="Tenggat" class="{{ 'text-danger fw-semibold' if p.tenggat_waktu < sekarang and p.status_pengerjaan != 'Selesai' else '' }}">{{ p.tenggat_waktu|waktu }}</td>
+          <td data-label="Prioritas"><span class="kt-pill-badge">{{ p.tingkat_prioritas }}</span></td>
+          <td data-label="Status">
+            <form method="POST" action="{{ url_for('mahasiswa.pribadi_status', id_pribadi=p.id_tugas_pribadi) }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="status_pengerjaan" class="form-select form-select-sm kt-input" onchange="this.form.submit()" aria-label="Status">
+                {% for s in status_list %}<option value="{{ s }}" {% if p.status_pengerjaan == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+              </select>
+            </form>
+          </td>
+          <td data-label="Aksi" class="text-end">
+            <div class="d-inline-flex gap-2">
+              <a class="kt-btn-action-edit text-decoration-none" href="{{ url_for('mahasiswa.pribadi_edit', id_pribadi=p.id_tugas_pribadi) }}">Ubah</a>
+              <button type="button" class="kt-btn-action-delete" data-delete-url="{{ url_for('mahasiswa.pribadi_delete', id_pribadi=p.id_tugas_pribadi) }}"
+                      data-delete-name="catatan &quot;{{ p.judul_tugas }}&quot;" data-delete-note="">Hapus</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('bi-journal-check', 'Belum ada catatan', 'Tambahkan tugas atau rencana belajar pribadi supaya ikut masuk ke Matriks Prioritas dan pengingat.') }}
+  {% endif %}
+</div>
+{% endblock %}

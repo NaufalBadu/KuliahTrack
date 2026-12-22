@@ -112,8 +112,21 @@ def test_perubahan_role_langsung_berlaku(client, db):
     uid = make_user(db, "mahasiswa", "m@kampus.test")
     login(client, "m@kampus.test")
     db.execute("UPDATE users SET role = 'dosen' WHERE id_user = %s", (uid,))
+    db.execute("INSERT INTO dosen (id_user) VALUES (%s)", (uid,))  # profil dosen dilengkapi
     assert client.get("/mahasiswa/").status_code == 403
     assert client.get("/dosen/").status_code == 200
+
+
+def test_role_tanpa_profil_ditolak_dengan_pesan_jelas_bukan_error(client, db):
+    uid = make_user(db, "mahasiswa", "m@kampus.test")
+    login(client, "m@kampus.test")
+    db.execute("UPDATE users SET role = 'dosen' WHERE id_user = %s", (uid,))  # profil dosen tidak dibuat
+    r = client.get("/dosen/")
+    assert r.status_code == 403 and "Profil dosen untuk akun ini belum lengkap" in r.get_data(as_text=True)
+    db.execute("UPDATE users SET role = 'mahasiswa' WHERE id_user = %s", (uid,))
+    db.execute("DELETE FROM mahasiswa WHERE id_user = %s", (uid,))
+    r = client.get("/mahasiswa/krs")
+    assert r.status_code == 403 and "Profil mahasiswa untuk akun ini belum lengkap" in r.get_data(as_text=True)
 
 
 # -------------------------------------------------------- CSRF dan logout

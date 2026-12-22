@@ -64,9 +64,10 @@ def clean_tables(setup_database):
 
 
 @pytest.fixture
-def app():
+def app(tmp_path):
     from app import create_app
-    return create_app({"TESTING": True})
+    # Berkas unggahan selama tes disimpan di folder sementara dan otomatis dibuang.
+    return create_app({"TESTING": True, "UPLOAD_DIR": str(tmp_path / "uploads")})
 
 
 @pytest.fixture

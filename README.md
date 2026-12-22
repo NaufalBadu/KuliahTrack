@@ -10,8 +10,8 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 1 | Skema database v2, login 3 role, RBAC, audit log, CLI admin, tes otomatis | selesai |
 | 2 | Admin: akun, tahun akademik, katalog mata kuliah, kelas, jadwal + deteksi bentrok | selesai |
 | 3 | Mahasiswa: KRS mandiri dan jadwal resmi | selesai |
-| 4 | Dosen: tugas, pengumpulan, penilaian | rencana |
-| 5 | Matriks Eisenhower dan pengingat dari tugas dosen | rencana |
+| 4 | Dosen: tugas, pengumpulan, penilaian, rekap nilai | selesai |
+| 5 | Matriks Eisenhower, prioritas pribadi, catatan pribadi, dan pengingat | selesai (belum diuji otomatis) |
 | 6 | Notifikasi, pengumuman, materi, grafik, ekspor | rencana |
 | 7 | Tes tambahan, perbaikan keamanan, laporan | rencana |
 
@@ -44,7 +44,26 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 - Admin melihat daftar peserta di halaman detail kelas.
 - Perintah `flask --app app init-db` membuat seluruh tabel (menggantikan impor manual).
 - Halaman galat database menampilkan kode galat MySQL agar mudah dilacak.
-- Total 130 tes otomatis.
+
+## Fitur tahap 4 (dosen dan tugas)
+
+- **Dosen**: melihat kelas yang diampu beserta peserta, jadwal, dan daftar tugas.
+- **Tugas**: dosen membuat, mengubah, dan menghapus tugas (judul, instruksi, tenggat, kepentingan, lampiran). Tugas yang sudah memiliki pengumpulan tidak dapat dihapus.
+- **Mahasiswa mengumpulkan** jawaban berupa teks dan/atau berkas. Pengumpulan setelah tenggat diterima dan ditandai terlambat. Jawaban dapat diperbarui sampai dinilai, setelah itu terkunci.
+- **Penilaian**: nilai 0-100 (maksimal 2 desimal, koma atau titik) dan feedback. Dosen melihat status setiap mahasiswa (belum, terkumpul, terlambat, dinilai).
+- **Rekap nilai** per kelas dalam bentuk tabel dan unduhan CSV (aman dari formula injection di Excel).
+- **Dashboard** dosen (antrean yang perlu dinilai) dan mahasiswa (tugas mendekati tenggat).
+- **Keamanan berkas**: disimpan di luar `static/` dengan nama acak, hanya ekstensi tertentu (`.pdf .docx .zip .png .jpg` dan sejenisnya) dan isinya dicocokkan dengan ekstensi, batas 10 MB, pengunduhan lewat route yang memeriksa hak akses. Folder dapat diubah lewat `KT_UPLOAD_DIR`.
+- Total 208 tes otomatis, termasuk uji akses antar-dosen, antar-mahasiswa, dan berkas berbahaya.
+
+## Fitur tahap 5 (prioritas dan pengingat mahasiswa)
+
+- **Matriks Prioritas (Eisenhower)** menggabungkan tugas dosen yang belum dikumpulkan dan catatan pribadi ke empat kuadran: Mendesak dan Penting, Penting, Mendesak, Tidak Mendesak.
+- Tugas dosen masuk kuadran **otomatis** (penting = ditandai Penting oleh dosen, mendesak = tenggat dalam 72 jam), dan dapat diganti sendiri tanpa mengubah tenggat resmi.
+- **Pengingat pribadi** per tugas dosen (tidak boleh melewati tenggat), serta pengingat otomatis untuk tenggat 3 hari ke depan atau yang sudah terlewat.
+- **Catatan tugas pribadi**: tambah, ubah, hapus, ubah status, dan prioritas. Hanya terlihat oleh pemiliknya.
+- Kartu **Pengingat** di dashboard dan lencana jumlah pengingat di menu Prioritas.
+- Catatan: modul tahap 5 belum memiliki tes otomatis.
 
 ## Menjalankan di komputer lokal
 
@@ -93,11 +112,12 @@ otomatis, sehingga user database harus boleh menjalankan `CREATE DATABASE`.
 app.py              # pabrik aplikasi Flask, penanganan error
 db.py               # koneksi dan transaksi database
 utils.py            # paginasi, pembersihan input, format jam
-scheduling.py       # deteksi bentrok jadwal (ruangan dan dosen)
+scheduling.py       # deteksi bentrok jadwal (ruangan, dosen, mahasiswa)
+uploads.py          # penyimpanan dan pengunduhan berkas yang aman
 security.py         # CSRF, RBAC, batas login, audit log
 accounts.py         # pembuatan akun (dipakai registrasi, CLI, admin)
 cli.py              # perintah create-admin dan seed-demo
-blueprints/         # auth, dosen, serta paket admin/ dan mahasiswa/ (dashboard, krs, ...)
+blueprints/         # auth, serta paket admin/, dosen/, dan mahasiswa/
 migrations/         # skema SQL
 templates/          # tampilan (base, auth, dashboard per role)
 static/             # CSS dan JavaScript

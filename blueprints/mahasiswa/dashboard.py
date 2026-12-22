@@ -1,6 +1,9 @@
+from datetime import datetime
+
 from flask import render_template
 
 from db import get_db_cursor
+from eisenhower import ambil_item, ambil_pengingat
 from scheduling import get_student_sessions
 from security import role_required
 from utils import hari_ini
@@ -39,7 +42,21 @@ def dashboard():
         )
         stat = cur.fetchone()
         hari = hari_ini()
-        sesi_hari_ini = []
+        sesi_hari_ini, tugas_dekat = [], []
+        pengingat = ambil_pengingat(ambil_item(cur, mhs["id_mahasiswa"], id_tahun))
         if tahun:
             sesi_hari_ini = [s for s in get_student_sessions(cur, mhs["id_mahasiswa"], id_tahun) if s["hari"] == hari]
-    return render_template("mahasiswa/dashboard.html", stat=stat, tahun=tahun, hari=hari, sesi_hari_ini=sesi_hari_ini)
+            cur.execute(
+                """
+                SELECT t.id_tugas, t.judul, t.tenggat_waktu, mk.kode_matkul, k.kode_kelas
+                FROM tugas t
+                JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas AND k.id_tahun = %s
+                JOIN peserta_kelas pk ON pk.id_kelas = k.id_kelas AND pk.id_mahasiswa = %s AND pk.status = 'aktif'
+                JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul
+                LEFT JOIN pengumpulan_tugas p ON p.id_tugas = t.id_tugas AND p.id_mahasiswa = %s
+                WHERE p.id_pengumpulan IS NULL AND t.tenggat_waktu >= %s
+                ORDER BY t.tenggat_waktu LIMIT 5
+                """, (id_tahun, mhs["id_mahasiswa"], mhs["id_mahasiswa"], datetime.now()))
+            tugas_dekat = cur.fetchall()
+    return render_template("mahasiswa/dashboard.html", stat=stat, tahun=tahun, hari=hari,
+                           sesi_hari_ini=sesi_hari_ini, tugas_dekat=tugas_dekat, pengingat=pengingat)
