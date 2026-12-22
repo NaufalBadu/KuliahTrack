@@ -1,0 +1,134 @@
+"""Dosen: memberi nilai, mengunduh berkas jawaban, dan rekap nilai (halaman + CSV)."""
+import csv
+import io
+import re
+from decimal import Decimal
+
+from flask import Response, abort, flash, redirect, render_template, request, url_for
+
+from db import get_db_cursor
+from security import audit, role_required
+from uploads import send_upload
+
+from . import bp
+from .common import get_dosen, get_kelas_milik
+
+NILAI_REGEX = re.compile(r"^\d{1,3}([.,]\d{1,2})?$")
+
+
+def parse_nilai(teks):
+    """'85', '85,5', '100' -> Decimal dengan 2 desimal. None bila tidak valid (harus 0-100).
+    Hanya angka biasa yang diterima (bukan notasi ilmiah seperti 1e2)."""
+    teks = (teks or "").strip()
+    if not NILAI_REGEX.match(teks):
+        return None
+    d = Decimal(teks.replace(",", "."))
+    return d.quantize(Decimal("0.01")) if 0 <= d <= 100 else None
+
+
+def _get_pengumpulan_milik(cur, id_pengumpulan, id_dosen):
+    cur.execute(
+        """
+        SELECT p.id_pengumpulan, p.id_tugas, p.isi_jawaban, p.file_path, p.file_asli, p.waktu_kumpul, p.status,
+               p.nilai, p.feedback, t.judul, t.tenggat_waktu, t.id_kelas, k.kode_kelas, mk.kode_matkul,
+               m.nim, u.nama_lengkap
+        FROM pengumpulan_tugas p
+        JOIN tugas t ON t.id_tugas = p.id_tugas
+        JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas AND k.id_dosen = %s
+        JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul
+        JOIN mahasiswa m ON m.id_mahasiswa = p.id_mahasiswa
+        JOIN users u ON u.id_user = m.id_user
+        WHERE p.id_pengumpulan = %s
+        """, (id_dosen, id_pengumpulan))
+    row = cur.fetchone()
+    if not row:
+        abort(404)
+    return row
+
+
+@bp.route("/pengumpulan/<int:id_pengumpulan>/nilai", methods=["GET", "POST"])
+@role_required("dosen")
+def nilai_form(id_pengumpulan):
+    with get_db_cursor() as (_, cur):
+        dosen = get_dosen(cur)
+        p = _get_pengumpulan_milik(cur, id_pengumpulan, dosen["id_dosen"])
+    form = {"nilai": "" if p["nilai"] is None else f"{p['nilai']:.2f}".rstrip("0").rstrip("."), "feedback": p["feedback"] or ""}
+    if request.method == "POST":
+        form = {"nilai": request.form.get("nilai", "").strip(), "feedback": request.form.get("feedback", "").strip()}
+        nilai = parse_nilai(form["nilai"])
+        errors = []
+        if nilai is None:
+            errors.append("Nilai harus berupa angka 0-100 (maksimal 2 desimal).")
+        if len(form["feedback"]) > 2000:
+            errors.append("Feedback maksimal 2000 karakter.")
+        if errors:
+            for e in errors:
+                flash(e, "danger")
+            return render_template("dosen/nilai_form.html", p=p, form=form), 400
+        with get_db_cursor() as (_, cur):
+            cur.execute(
+                "UPDATE pengumpulan_tugas SET nilai = %s, feedback = %s, dinilai_oleh = %s, dinilai_pada = NOW() "
+                "WHERE id_pengumpulan = %s", (nilai, form["feedback"] or None, dosen["id_dosen"], id_pengumpulan))
+        audit("nilai_diberikan", "pengumpulan_tugas", id_pengumpulan, f"{p['nim']} - {p['judul']}: {nilai}")
+        flash(f"Nilai {p['nama_lengkap']} disimpan ({nilai}).", "success")
+        return redirect(url_for("dosen.tugas_detail", id_tugas=p["id_tugas"]))
+    return render_template("dosen/nilai_form.html", p=p, form=form)
+
+
+@bp.route("/pengumpulan/<int:id_pengumpulan>/berkas")
+@role_required("dosen")
+def pengumpulan_berkas(id_pengumpulan):
+    with get_db_cursor() as (_, cur):
+        p = _get_pengumpulan_milik(cur, id_pengumpulan, get_dosen(cur)["id_dosen"])
+    return send_upload("jawaban", p["file_path"], p["file_asli"])
+
+
+def _data_rekap(cur, id_kelas):
+    cur.execute(
+        "SELECT pk.id_mahasiswa, m.nim, u.nama_lengkap FROM peserta_kelas pk JOIN mahasiswa m ON m.id_mahasiswa = pk.id_mahasiswa "
+        "JOIN users u ON u.id_user = m.id_user WHERE pk.id_kelas = %s AND pk.status = 'aktif' ORDER BY u.nama_lengkap", (id_kelas,))
+    peserta = cur.fetchall()
+    cur.execute("SELECT id_tugas, judul FROM tugas WHERE id_kelas = %s ORDER BY tenggat_waktu, id_tugas", (id_kelas,))
+    tugas = cur.fetchall()
+    cur.execute(
+        "SELECT p.id_tugas, p.id_mahasiswa, p.nilai, p.status FROM pengumpulan_tugas p JOIN tugas t ON t.id_tugas = p.id_tugas "
+        "WHERE t.id_kelas = %s", (id_kelas,))
+    peta = {(r["id_tugas"], r["id_mahasiswa"]): r for r in cur.fetchall()}
+    for m in peserta:
+        nilai = [peta[(t["id_tugas"], m["id_mahasiswa"])]["nilai"] for t in tugas
+                 if (t["id_tugas"], m["id_mahasiswa"]) in peta and peta[(t["id_tugas"], m["id_mahasiswa"])]["nilai"] is not None]
+        m["rata_rata"] = (sum(nilai) / len(nilai)).quantize(Decimal("0.01")) if nilai else None
+        m["sel"] = [peta.get((t["id_tugas"], m["id_mahasiswa"])) for t in tugas]
+    return peserta, tugas
+
+
+@bp.route("/kelas/<int:id_kelas>/nilai")
+@role_required("dosen")
+def rekap(id_kelas):
+    with get_db_cursor() as (_, cur):
+        kelas = get_kelas_milik(cur, id_kelas, get_dosen(cur)["id_dosen"])
+        peserta, tugas = _data_rekap(cur, id_kelas)
+    return render_template("dosen/rekap.html", kelas=kelas, peserta=peserta, tugas=tugas)
+
+
+def _aman_csv(nilai):
+    """Cegah formula injection saat CSV dibuka di Excel."""
+    teks = "" if nilai is None else str(nilai)
+    return "'" + teks if teks[:1] in ("=", "+", "-", "@", "\t", "\r") else teks
+
+
+@bp.route("/kelas/<int:id_kelas>/nilai.csv")
+@role_required("dosen")
+def rekap_csv(id_kelas):
+    with get_db_cursor() as (_, cur):
+        kelas = get_kelas_milik(cur, id_kelas, get_dosen(cur)["id_dosen"])
+        peserta, tugas = _data_rekap(cur, id_kelas)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["NIM", "Nama"] + [_aman_csv(t["judul"]) for t in tugas] + ["Rata-rata"])
+    for m in peserta:
+        w.writerow([_aman_csv(m["nim"]), _aman_csv(m["nama_lengkap"])]
+                   + [_aman_csv(s["nilai"]) if s else "" for s in m["sel"]] + [_aman_csv(m["rata_rata"])])
+    nama = re.sub(r"[^A-Za-z0-9_-]+", "-", f"rekap-nilai-{kelas['kode_matkul']}-{kelas['kode_kelas']}")
+    return Response("\ufeff" + buf.getvalue(), mimetype="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{nama}.csv"'})

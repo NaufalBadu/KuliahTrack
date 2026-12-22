@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}Rekap Nilai — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a href="{{ url_for('dosen.kelas_detail', id_kelas=kelas.id_kelas) }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> {{ kelas.kode_matkul }} Kelas {{ kelas.kode_kelas }}</a>
+    <h1 class="kt-page-title mt-1">Rekap Nilai</h1>
+    <p class="kt-page-subtitle">{{ kelas.nama_matkul }} &middot; {{ kelas.tahun }} {{ kelas.semester }}</p>
+  </div>
+  <a href="{{ url_for('dosen.rekap_csv', id_kelas=kelas.id_kelas) }}" class="kt-btn-primary text-decoration-none"><i class="bi bi-download"></i> Unduh CSV</a>
+</div>
+
+<div class="kt-card overflow-hidden">
+  {% if peserta and tugas %}
+  <div class="table-responsive">
+    <table class="kt-table">
+      <thead><tr><th>NIM</th><th>Nama</th>{% for t in tugas %}<th>{{ t.judul }}</th>{% endfor %}<th>Rata-rata</th></tr></thead>
+      <tbody>
+        {% for m in peserta %}
+        <tr>
+          <td>{{ m.nim }}</td><td class="fw-semibold">{{ m.nama_lengkap }}</td>
+          {% for s in m.sel %}
+          <td>{% if s is none %}<span class="text-secondary">-</span>{% elif s.nilai is none %}<span class="badge text-bg-warning">belum dinilai</span>{% else %}{{ s.nilai }}{% endif %}</td>
+          {% endfor %}
+          <td class="fw-bold">{{ m.rata_rata if m.rata_rata is not none else '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('bi-table', 'Belum ada data nilai', 'Rekap muncul setelah kelas memiliki peserta dan tugas.') }}
+  {% endif %}
+</div>
+{% endblock %}

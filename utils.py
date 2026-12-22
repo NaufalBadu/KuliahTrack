@@ -61,3 +61,26 @@ NAMA_HARI = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
 def hari_ini():
     """Nama hari ini dalam bahasa Indonesia (Senin sampai Minggu)."""
     return NAMA_HARI[datetime.now().weekday()]
+
+
+def parse_datetime(value):
+    """Menerima nilai input datetime-local ('2026-12-20T23:59') atau bentuk serupa."""
+    for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime((value or "").strip(), fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def fmt_datetime(value):
+    """'12 Des 2026, 23:59' untuk tampilan; kosong bila tidak ada."""
+    if not value:
+        return ""
+    bulan = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+    return f"{value.day} {bulan[value.month - 1]} {value.year}, {value:%H:%M}"
+
+
+def input_datetime(value):
+    """Nilai untuk <input type=datetime-local>."""
+    return value.strftime("%Y-%m-%dT%H:%M") if value else ""

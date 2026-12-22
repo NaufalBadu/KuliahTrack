@@ -18,6 +18,24 @@
   {{ stat_card('Rata-rata Nilai', stat.rata_nilai if stat.rata_nilai is not none else '-', 'Dari tugas yang sudah dinilai', 'bi-award', 'rgba(16, 185, 129, 0.16)', '#34d399') }}
 </div>
 
+{% if pengingat %}
+<div class="kt-card mb-4">
+  <div class="kt-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold"><i class="bi bi-bell-fill text-warning"></i> Pengingat ({{ pengingat|length }})</span>
+    <a href="{{ url_for('mahasiswa.prioritas') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);">Lihat Matriks Prioritas</a>
+  </div>
+  <div class="kt-card-body">
+    {% for it in pengingat %}
+    <a href="{{ it.url }}" class="d-flex justify-content-between align-items-center gap-2 text-decoration-none p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft); color: var(--kt-text);">
+      <span><span class="fw-semibold">{{ it.judul }}</span>
+        <span class="small" style="color: var(--kt-text-muted);"> &middot; {{ it.matkul if it.matkul else 'Pribadi' }} &middot; {{ it.tenggat|waktu }}</span></span>
+      <span class="badge {{ 'text-bg-danger' if it.terlambat else 'text-bg-warning' }}">{{ it.alasan }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
 <div class="kt-card">
   <div class="kt-card-header d-flex justify-content-between align-items-center">
     <span class="fw-bold">Jadwal Hari Ini ({{ hari }})</span>
@@ -40,6 +58,23 @@
     {% else %}
       {{ empty_state('bi-emoji-smile', 'Tidak ada kuliah hari ini', 'Gunakan waktunya untuk mengerjakan tugas.') }}
     {% endif %}
+  </div>
+</div>
+
+<div class="kt-card mt-4">
+  <div class="kt-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold">Tugas Mendekati Tenggat</span>
+    <a href="{{ url_for('mahasiswa.tugas_list') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);">Semua tugas</a>
+  </div>
+  <div class="kt-card-body">
+    {% for t in tugas_dekat %}
+    <a href="{{ url_for('mahasiswa.tugas_detail', id_tugas=t.id_tugas) }}" class="d-block text-decoration-none p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft); color: var(--kt-text);">
+      <div class="fw-semibold">{{ t.judul }}</div>
+      <div class="small" style="color: var(--kt-text-muted);">{{ t.kode_matkul }} {{ t.kode_kelas }} · tenggat {{ t.tenggat_waktu|waktu }}</div>
+    </a>
+    {% else %}
+      {{ empty_state('bi-emoji-smile', 'Tidak ada tugas yang menunggu', 'Semua tugas sudah dikumpulkan atau belum ada tugas baru.') }}
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

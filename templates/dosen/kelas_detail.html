@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}{{ kelas.kode_matkul }} {{ kelas.kode_kelas }} — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a href="{{ url_for('dosen.kelas_list') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> Kelas Saya</a>
+    <h1 class="kt-page-title mt-1">{{ kelas.kode_matkul }} - {{ kelas.nama_matkul }} <span class="kt-pill-badge">Kelas {{ kelas.kode_kelas }}</span></h1>
+    <p class="kt-page-subtitle">{{ kelas.tahun }} {{ kelas.semester }} &middot; {{ kelas.sks }} SKS &middot; {{ kelas.peserta }} / {{ kelas.kapasitas }} peserta</p>
+    <p class="small mb-0" style="color: var(--kt-text-muted);"><i class="bi bi-clock"></i> {{ jadwal }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('dosen.rekap', id_kelas=kelas.id_kelas) }}" class="kt-btn-secondary text-decoration-none">Rekap Nilai</a>
+    <a href="{{ url_for('dosen.tugas_new', id_kelas=kelas.id_kelas) }}" class="kt-btn-primary text-decoration-none"><i class="bi bi-plus-lg"></i> Buat Tugas</a>
+  </div>
+</div>
+
+<div class="kt-card overflow-hidden mb-4">
+  <div class="kt-card-header"><span class="fw-bold">Tugas ({{ daftar_tugas|length }})</span></div>
+  {% if daftar_tugas %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead><tr><th>Judul</th><th>Tenggat</th><th>Terkumpul</th><th>Belum Dinilai</th><th class="text-end">Aksi</th></tr></thead>
+      <tbody>
+        {% for t in daftar_tugas %}
+        <tr>
+          <td data-label="Judul" class="fw-semibold">{{ t.judul }}</td>
+          <td data-label="Tenggat">{{ t.tenggat_waktu|waktu }}</td>
+          <td data-label="Terkumpul">{{ t.terkumpul }} / {{ kelas.peserta }}</td>
+          <td data-label="Belum Dinilai">{{ t.belum_dinilai }}</td>
+          <td data-label="Aksi" class="text-end"><a class="kt-btn-action-edit text-decoration-none" href="{{ url_for('dosen.tugas_detail', id_tugas=t.id_tugas) }}">Buka</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('bi-clipboard-plus', 'Belum ada tugas', 'Buat tugas pertama untuk kelas ini.') }}
+  {% endif %}
+</div>
+
+<div class="kt-card overflow-hidden">
+  <div class="kt-card-header"><span class="fw-bold">Peserta ({{ peserta|length }})</span></div>
+  {% if peserta %}
+  <div class="table-responsive">
+    <table class="kt-table kt-responsive-table">
+      <thead><tr><th>No</th><th>NIM</th><th>Nama</th></tr></thead>
+      <tbody>{% for m in peserta %}<tr><td data-label="No">{{ loop.index }}</td><td data-label="NIM">{{ m.nim }}</td><td data-label="Nama" class="fw-semibold">{{ m.nama_lengkap }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}
+    {{ empty_state('bi-person-plus', 'Belum ada peserta', 'Mahasiswa mengambil kelas lewat KRS.') }}
+  {% endif %}
+</div>
+{% endblock %}

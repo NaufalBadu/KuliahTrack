@@ -35,16 +35,22 @@
               ('admin.matkul_list', 'Mata Kuliah',    ('admin.matkul',)),
               ('admin.kelas_list',  'Kelas',          ('admin.kelas', 'admin.jadwal')),
             ],
-            'dosen':     [('dosen.dashboard', 'Dashboard', ('dosen.dashboard',))],
+            'dosen': [
+              ('dosen.dashboard',  'Dashboard',  ('dosen.dashboard',)),
+              ('dosen.kelas_list', 'Kelas Saya', ('dosen.kelas', 'dosen.tugas', 'dosen.nilai', 'dosen.pengumpulan', 'dosen.rekap')),
+            ],
             'mahasiswa': [
               ('mahasiswa.dashboard', 'Dashboard', ('mahasiswa.dashboard',)),
               ('mahasiswa.krs',       'KRS',       ('mahasiswa.krs',)),
               ('mahasiswa.jadwal',    'Jadwal',    ('mahasiswa.jadwal',)),
+              ('mahasiswa.tugas_list', 'Tugas',    ('mahasiswa.tugas',)),
+              ('mahasiswa.prioritas', 'Prioritas', ('mahasiswa.prioritas',)),
+              ('mahasiswa.pribadi_list', 'Catatan', ('mahasiswa.pribadi',)),
             ],
           }[current_user.role] %}
           {% for endpoint, label, prefixes in nav_items %}
           <li class="nav-item">
-            <a class="nav-link kt-nav-link {% if request.endpoint and request.endpoint.startswith(prefixes) %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+            <a class="nav-link kt-nav-link {% if request.endpoint and request.endpoint.startswith(prefixes) %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}{% if endpoint == 'mahasiswa.prioritas' and jumlah_pengingat %} <span class="badge text-bg-danger">{{ jumlah_pengingat }}</span>{% endif %}</a>
           </li>
           {% endfor %}
         </ul>

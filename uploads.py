@@ -1,0 +1,83 @@
+"""Penyimpanan berkas unggahan yang aman.
+
+- Disimpan di luar folder static/ (tidak bisa dibuka lewat URL langsung).
+- Nama di disk acak (uuid), nama asli hanya dipakai sebagai nama unduhan.
+- Hanya ekstensi tertentu yang diizinkan, dan isi berkas dicocokkan dengan ekstensinya.
+- Pengunduhan selalu lewat route yang memeriksa hak akses, dan selalu sebagai unduhan (attachment).
+"""
+import re
+import uuid
+from pathlib import Path
+
+from flask import abort, current_app, send_from_directory
+from werkzeug.utils import secure_filename
+
+MAX_BYTES = 10 * 1024 * 1024
+
+ZIP = (b"PK\x03\x04", b"PK\x05\x06")
+OLE = (b"\xd0\xcf\x11\xe0",)
+ALLOWED = {
+    ".pdf": (b"%PDF",), ".png": (b"\x89PNG\r\n\x1a\n",), ".jpg": (b"\xff\xd8\xff",), ".jpeg": (b"\xff\xd8\xff",),
+    ".zip": ZIP, ".docx": ZIP, ".pptx": ZIP, ".xlsx": ZIP, ".doc": OLE, ".ppt": OLE, ".xls": OLE,
+    ".txt": None, ".csv": None, ".py": None, ".sql": None,
+}
+
+
+class UploadError(ValueError):
+    """Berkas ditolak (jenis, isi, atau ukuran tidak sesuai)."""
+
+
+def upload_root():
+    return Path(current_app.config["UPLOAD_DIR"])
+
+
+def has_file(storage):
+    return bool(storage and storage.filename)
+
+
+def daftar_ekstensi():
+    return ", ".join(sorted(ALLOWED))
+
+
+def save_upload(storage, subdir, keep_name=False):
+    """Simpan berkas dan kembalikan (nama_tersimpan, nama_asli_bersih).
+    keep_name=True menaruh nama asli (dibersihkan) setelah awalan acak."""
+    asli = (storage.filename or "").strip()
+    ext = Path(asli).suffix.lower()
+    if ext not in ALLOWED:
+        raise UploadError(f"Jenis berkas {ext or 'tanpa ekstensi'} tidak diizinkan. Gunakan: {daftar_ekstensi()}.")
+    awal = storage.stream.read(16)
+    storage.stream.seek(0)
+    tanda = ALLOWED[ext]
+    if tanda and not any(awal.startswith(t) for t in tanda):
+        raise UploadError("Isi berkas tidak sesuai dengan ekstensinya.")
+    bersih = re.sub(r"\.{2,}", ".", secure_filename(asli)) or f"berkas{ext}"
+    if not bersih.lower().endswith(ext):
+        bersih += ext
+    tersimpan = f"{uuid.uuid4().hex}_{bersih[:100]}" if keep_name else f"{uuid.uuid4().hex}{ext}"
+    tujuan = upload_root() / subdir
+    tujuan.mkdir(parents=True, exist_ok=True)
+    storage.save(tujuan / tersimpan)
+    if (tujuan / tersimpan).stat().st_size > MAX_BYTES:
+        (tujuan / tersimpan).unlink(missing_ok=True)
+        raise UploadError("Ukuran berkas melebihi batas 10 MB.")
+    return tersimpan, bersih
+
+
+def delete_upload(subdir, tersimpan):
+    if tersimpan and Path(tersimpan).name == tersimpan:
+        try:
+            (upload_root() / subdir / tersimpan).unlink(missing_ok=True)
+        except OSError:
+            current_app.logger.warning("Gagal menghapus berkas %s/%s", subdir, tersimpan)
+
+
+def send_upload(subdir, tersimpan, nama_unduhan):
+    if not tersimpan or Path(tersimpan).name != tersimpan:
+        abort(404)
+    return send_from_directory(upload_root() / subdir, tersimpan, as_attachment=True, download_name=nama_unduhan)
+
+
+def nama_tampil(tersimpan):
+    """Nama asli dari berkas yang disimpan dengan keep_name=True."""
+    return tersimpan.split("_", 1)[1] if tersimpan and "_" in tersimpan else tersimpan

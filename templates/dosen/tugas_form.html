@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Buat' if mode == 'baru' else 'Ubah' }} Tugas — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('dosen.kelas_detail', id_kelas=kelas.id_kelas) }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> {{ kelas.kode_matkul }} Kelas {{ kelas.kode_kelas }}</a>
+  <h1 class="kt-page-title mt-1">{{ 'Buat Tugas' if mode == 'baru' else 'Ubah Tugas' }}</h1>
+</div>
+<div class="kt-card">
+  <div class="kt-card-body">
+    <form method="POST" enctype="multipart/form-data" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-8">
+        <label class="kt-label">Judul Tugas</label>
+        <input type="text" name="judul" class="form-control kt-input" value="{{ form.judul or '' }}" maxlength="150" required>
+      </div>
+      <div class="col-md-4">
+        <label class="kt-label">Kepentingan</label>
+        <select name="kepentingan" class="form-select kt-input">
+          {% for k in ('Penting', 'Biasa') %}<option value="{{ k }}" {% if form.kepentingan == k %}selected{% endif %}>{{ k }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="kt-label">Tenggat Waktu</label>
+        <input type="datetime-local" name="tenggat_waktu" class="form-control kt-input" value="{{ form.tenggat_waktu or '' }}" required>
+      </div>
+      <div class="col-12">
+        <label class="kt-label">Deskripsi / Instruksi (opsional)</label>
+        <textarea name="deskripsi" rows="5" class="form-control kt-input" maxlength="5000">{{ form.deskripsi or '' }}</textarea>
+      </div>
+      <div class="col-12">
+        <label class="kt-label">Lampiran (opsional, maksimal 10 MB)</label>
+        <input type="file" name="lampiran" class="form-control kt-input">
+        <div class="small mt-1" style="color: var(--kt-text-muted);">Jenis berkas: {{ ekstensi }}</div>
+        {% if mode == 'ubah' and nama_lampiran %}
+        <div class="small mt-2">Lampiran saat ini: <a href="{{ url_for('dosen.tugas_lampiran', id_tugas=tugas.id_tugas) }}">{{ nama_lampiran }}</a>
+          &middot; <label><input type="checkbox" name="hapus_lampiran" value="1"> hapus lampiran ini</label></div>
+        {% endif %}
+      </div>
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('dosen.kelas_detail', id_kelas=kelas.id_kelas) }}" class="kt-btn-secondary text-decoration-none">Batal</a>
+        <button type="submit" class="kt-btn-primary">{{ 'Buat Tugas' if mode == 'baru' else 'Simpan Perubahan' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Beri Nilai — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('dosen.tugas_detail', id_tugas=p.id_tugas) }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> {{ p.judul }}</a>
+  <h1 class="kt-page-title mt-1">Penilaian: {{ p.nama_lengkap }}</h1>
+  <p class="kt-page-subtitle">NIM {{ p.nim }} &middot; {{ p.kode_matkul }} Kelas {{ p.kode_kelas }}</p>
+</div>
+
+<div class="kt-card mb-4">
+  <div class="kt-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold">Jawaban Mahasiswa</span>
+    <span class="small">Dikumpulkan {{ p.waktu_kumpul|waktu }} {% if p.status == 'terlambat' %}<span class="badge text-bg-warning">Terlambat</span>{% endif %}</span>
+  </div>
+  <div class="kt-card-body">
+    {% if p.isi_jawaban %}<div style="white-space: pre-wrap;">{{ p.isi_jawaban }}</div>{% else %}<div class="small" style="color: var(--kt-text-muted);">Tidak ada jawaban teks.</div>{% endif %}
+    {% if p.file_asli %}<div class="mt-3 small"><i class="bi bi-paperclip"></i> <a href="{{ url_for('dosen.pengumpulan_berkas', id_pengumpulan=p.id_pengumpulan) }}">{{ p.file_asli }}</a></div>{% endif %}
+  </div>
+</div>
+
+<div class="kt-card">
+  <div class="kt-card-body">
+    <form method="POST" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-3">
+        <label class="kt-label">Nilai (0-100)</label>
+        <input type="text" name="nilai" class="form-control kt-input" value="{{ form.nilai }}" inputmode="decimal" placeholder="85" required>
+      </div>
+      <div class="col-12">
+        <label class="kt-label">Feedback (opsional)</label>
+        <textarea name="feedback" rows="4" class="form-control kt-input" maxlength="2000">{{ form.feedback }}</textarea>
+      </div>
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{{ url_for('dosen.tugas_detail', id_tugas=p.id_tugas) }}" class="kt-btn-secondary text-decoration-none">Batal</a>
+        <button type="submit" class="kt-btn-primary">Simpan Nilai</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
