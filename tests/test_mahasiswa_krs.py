@@ -269,9 +269,9 @@ def test_cli_init_db(app, db):
     batal = runner.invoke(args=["init-db"], input="n\n")
     assert batal.exit_code != 0
     r = runner.invoke(args=["init-db", "--yes"])
-    assert r.exit_code == 0 and "13 tabel dibuat" in r.output
+    assert r.exit_code == 0 and "16 tabel dibuat" in r.output
     db.execute("SHOW TABLES")
-    assert len(db.fetchall()) == 13
+    assert len(db.fetchall()) == 16
 
 
 def test_halaman_galat_database_menampilkan_kode(app, db, monkeypatch):

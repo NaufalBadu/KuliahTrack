@@ -8,7 +8,7 @@ from eisenhower import (
     KUADRAN, PRIORITAS, STATUS_PRIBADI, ambil_item, ambil_pengingat, kelompokkan, prioritas_otomatis,
 )
 from security import audit, role_required
-from utils import clean, parse_datetime
+from utils import clean, parse_datetime, parse_int
 
 from . import bp
 from .common import get_mahasiswa, get_tahun_aktif
@@ -122,7 +122,7 @@ def _validasi_pribadi(form, kelas_ids):
         errors.append("Waktu pengingat tidak boleh melewati tenggat.")
     id_kelas = None
     if form["id_kelas"]:
-        if not form["id_kelas"].isdigit() or int(form["id_kelas"]) not in kelas_ids:
+        if parse_int(form["id_kelas"]) not in kelas_ids:
             errors.append("Kelas yang dipilih tidak ada dalam KRS Anda.")
         else:
             id_kelas = int(form["id_kelas"])

@@ -5,7 +5,7 @@ import secrets
 from pathlib import Path
 
 import mysql.connector
-from flask import Flask, jsonify, render_template
+from flask import Flask, g, jsonify, render_template
 from werkzeug.exceptions import Forbidden
 
 from blueprints import admin, auth, dosen, mahasiswa, umum
@@ -49,6 +49,12 @@ def create_app(test_config=None):
     @app.after_request
     def header_keamanan(resp):
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Referrer-Policy", "same-origin")
+        resp.headers.setdefault("Content-Security-Policy",
+                                "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'")
+        if g.get("user"):
+            resp.headers.setdefault("Cache-Control", "no-store")
         return resp
 
     return app

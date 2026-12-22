@@ -11,9 +11,9 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 2 | Admin: akun, tahun akademik, katalog mata kuliah, kelas, jadwal + deteksi bentrok | selesai |
 | 3 | Mahasiswa: KRS mandiri dan jadwal resmi | selesai |
 | 4 | Dosen: tugas, pengumpulan, penilaian, rekap nilai | selesai |
-| 5 | Matriks Eisenhower, prioritas pribadi, catatan pribadi, dan pengingat | selesai (belum diuji otomatis) |
+| 5 | Matriks Eisenhower, prioritas pribadi, catatan pribadi, dan pengingat | selesai |
 | 6 | Notifikasi, pengumuman, materi, grafik, ekspor | selesai |
-| 7 | Tes tambahan, perbaikan keamanan, laporan | rencana |
+| 7 | Tes tambahan, perbaikan keamanan, laporan ([LAPORAN.md](LAPORAN.md)) | selesai |
 
 ## Fitur tahap 1
 
@@ -63,7 +63,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 - **Pengingat pribadi** per tugas dosen (tidak boleh melewati tenggat), serta pengingat otomatis untuk tenggat 3 hari ke depan atau yang sudah terlewat.
 - **Catatan tugas pribadi**: tambah, ubah, hapus, ubah status, dan prioritas. Hanya terlihat oleh pemiliknya.
 - Kartu **Pengingat** di dashboard dan lencana jumlah pengingat di menu Prioritas.
-- Catatan: modul tahap 5 belum memiliki tes otomatis.
+- Modul tahap 5 diuji di `tests/test_tahap7.py`.
 
 ## Menjalankan di komputer lokal
 

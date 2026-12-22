@@ -10,6 +10,7 @@ from db import get_db_cursor
 from notifikasi import kirim_ke_mahasiswa
 from security import audit, role_required
 from uploads import send_upload
+from utils import aman_csv
 
 from . import bp
 from .common import get_dosen, get_kelas_milik
@@ -119,12 +120,6 @@ def rekap(id_kelas):
     return render_template("dosen/rekap.html", kelas=kelas, peserta=peserta, tugas=tugas, data_grafik=data_grafik)
 
 
-def _aman_csv(nilai):
-    """Cegah formula injection saat CSV dibuka di Excel."""
-    teks = "" if nilai is None else str(nilai)
-    return "'" + teks if teks[:1] in ("=", "+", "-", "@", "\t", "\r") else teks
-
-
 @bp.route("/kelas/<int:id_kelas>/nilai.csv")
 @role_required("dosen")
 def rekap_csv(id_kelas):
@@ -133,10 +128,10 @@ def rekap_csv(id_kelas):
         peserta, tugas = _data_rekap(cur, id_kelas)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["NIM", "Nama"] + [_aman_csv(t["judul"]) for t in tugas] + ["Rata-rata"])
+    w.writerow(["NIM", "Nama"] + [aman_csv(t["judul"]) for t in tugas] + ["Rata-rata"])
     for m in peserta:
-        w.writerow([_aman_csv(m["nim"]), _aman_csv(m["nama_lengkap"])]
-                   + [_aman_csv(s["nilai"]) if s else "" for s in m["sel"]] + [_aman_csv(m["rata_rata"])])
+        w.writerow([aman_csv(m["nim"]), aman_csv(m["nama_lengkap"])]
+                   + [aman_csv(s["nilai"]) if s else "" for s in m["sel"]] + [aman_csv(m["rata_rata"])])
     nama = re.sub(r"[^A-Za-z0-9_-]+", "-", f"rekap-nilai-{kelas['kode_matkul']}-{kelas['kode_kelas']}")
     return Response("\ufeff" + buf.getvalue(), mimetype="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{nama}.csv"'})
