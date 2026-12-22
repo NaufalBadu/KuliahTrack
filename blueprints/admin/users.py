@@ -7,7 +7,7 @@ from werkzeug.security import generate_password_hash
 
 from accounts import AccountError, create_user
 from db import get_db_cursor
-from security import EMAIL_REGEX, NIDN_REGEX, NIM_REGEX, ROLES, audit, role_required
+from security import EMAIL_REGEX, NIDN_REGEX, NIM_REGEX, ROLES, audit, referrer_aman, role_required
 from utils import clean, current_page, paginate, parse_int
 
 from . import bp
@@ -166,7 +166,7 @@ def user_toggle(id_user):
         cur.execute("UPDATE users SET status = %s WHERE id_user = %s", (baru, id_user))
     audit("akun_status", "users", id_user, f"Akun {user['email']} menjadi {baru}")
     flash(f"Akun {user['nama_lengkap']} sekarang {baru}.", "success")
-    return redirect(request.referrer or url_for("admin.users_list"))
+    return redirect(referrer_aman(url_for("admin.users_list")))
 
 
 @bp.route("/pengguna/<int:id_user>/reset-password", methods=["POST"])

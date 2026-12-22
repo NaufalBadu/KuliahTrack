@@ -1,11 +1,13 @@
 """Keamanan: CSRF, pemuatan pengguna, kontrol akses berbasis role (RBAC),
 pembatasan percobaan login, dan audit log."""
+import hashlib
 import logging
 import re
 import secrets
 import threading
 import time
 from functools import wraps
+from urllib.parse import urlsplit
 
 from flask import (
     abort, flash, g, jsonify, redirect, request, session, url_for,
@@ -38,15 +40,30 @@ def verify_csrf():
         return None
     session_token = session.get("csrf_token")
     form_token = request.form.get("csrf_token") or request.headers.get("X-CSRFToken")
-    if not session_token or not form_token or not secrets.compare_digest(session_token, form_token):
+    if not session_token or not form_token or not secrets.compare_digest(session_token.encode(), form_token.encode()):
         if wants_json():
             return jsonify({"success": False, "message": "Token keamanan (CSRF) tidak valid. Muat ulang halaman."}), 403
         flash("Sesi formulir kedaluwarsa atau tidak valid. Silakan coba lagi.", "danger")
-        return redirect(request.referrer or url_for("auth.login"))
+        return redirect(referrer_aman(url_for("auth.login")))
     return None
 
 
+def referrer_aman(cadangan):
+    """Kembali ke halaman asal hanya bila masih di situs ini (cegah open redirect)."""
+    asal = request.referrer
+    if asal:
+        bagian = urlsplit(asal)
+        if bagian.scheme in ("http", "https") and bagian.netloc == request.host:
+            return asal
+    return cadangan
+
+
 # ------------------------------------------------------- pengguna aktif
+def sidik_password(hash_password):
+    """Sidik singkat hash password. Sesi lama gugur begitu password diganti atau direset."""
+    return hashlib.sha256(hash_password.encode()).hexdigest()[:32]
+
+
 def load_current_user():
     """Memuat pengguna dari DATABASE pada setiap request. Role dan status selalu
     diambil dari database, bukan dari cookie, sehingga akun yang dinonaktifkan
@@ -59,11 +76,12 @@ def load_current_user():
         return
     with get_db_cursor() as (_, cur):
         cur.execute(
-            "SELECT id_user, nama_lengkap, email, role, status FROM users WHERE id_user = %s",
+            "SELECT id_user, nama_lengkap, email, role, status, password FROM users WHERE id_user = %s",
             (user_id,),
         )
         user = cur.fetchone()
-    if not user or user["status"] != "aktif":
+    if (not user or user["status"] != "aktif"
+            or session.get("sidik") != sidik_password(user.pop("password"))):
         session.clear()
         return
     g.user = user
@@ -72,6 +90,7 @@ def load_current_user():
 def login_user(user):
     session.clear()  # cegah session fixation
     session["id_user"] = user["id_user"]
+    session["sidik"] = sidik_password(user["password"])
 
 
 def logout_user():

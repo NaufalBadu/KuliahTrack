@@ -3,13 +3,16 @@ import mysql.connector
 from flask import (
     Blueprint, current_app, flash, g, redirect, render_template, request, url_for,
 )
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from accounts import AccountError, create_user
 from db import get_db_cursor
-from security import audit, dashboard_url, login_required, login_user, logout_user
+from security import MIN_PASSWORD, audit, dashboard_url, login_required, login_user, logout_user
 
 bp = Blueprint("auth", __name__)
+
+# Dipakai saat email tidak terdaftar agar lama respons login tidak membocorkan keberadaan akun.
+HASH_UMPAN = generate_password_hash("umpan-tidak-dipakai")
 
 
 @bp.route("/")
@@ -73,7 +76,8 @@ def login():
             cur.execute("SELECT * FROM users WHERE email = %s", (email,))
             user = cur.fetchone()
 
-        if not user or not check_password_hash(user["password"], password):
+        cocok = check_password_hash(user["password"] if user else HASH_UMPAN, password)
+        if not user or not cocok:
             throttle.register_failure(key)
             audit("login_gagal", "users", user["id_user"] if user else None,
                   f"Login gagal untuk {email}", user_id=user["id_user"] if user else None)
@@ -100,3 +104,45 @@ def logout():
     logout_user()
     flash("Anda telah keluar dari sistem.", "info")
     return redirect(url_for("auth.login"))
+
+
+@bp.route("/ganti-password", methods=["GET", "POST"])
+@login_required
+def ganti_password():
+    if request.method == "GET":
+        return render_template("ganti_password.html")
+
+    throttle = current_app.extensions["login_throttle"]
+    key = f"ganti|{g.user['id_user']}"
+    if throttle.remaining_lock(key):
+        flash("Terlalu banyak percobaan. Coba lagi dalam beberapa menit.", "danger")
+        return render_template("ganti_password.html"), 429
+
+    lama = request.form.get("password_lama", "")
+    baru = request.form.get("password_baru", "")
+    with get_db_cursor() as (_, cur):
+        cur.execute("SELECT password FROM users WHERE id_user = %s", (g.user["id_user"],))
+        hash_lama = cur.fetchone()["password"]
+
+    galat = None
+    if not check_password_hash(hash_lama, lama):
+        throttle.register_failure(key)
+        galat = "Password saat ini salah."
+    elif len(baru) < MIN_PASSWORD:
+        galat = f"Password baru minimal {MIN_PASSWORD} karakter."
+    elif baru != request.form.get("password_ulang", ""):
+        galat = "Ulangi password baru dengan sama persis."
+    elif baru == lama:
+        galat = "Password baru harus berbeda dari password lama."
+    if galat:
+        flash(galat, "danger")
+        return render_template("ganti_password.html"), 400
+
+    hash_baru = generate_password_hash(baru)
+    with get_db_cursor() as (_, cur):
+        cur.execute("UPDATE users SET password = %s WHERE id_user = %s", (hash_baru, g.user["id_user"]))
+    throttle.reset(key)
+    login_user({"id_user": g.user["id_user"], "password": hash_baru})  # sesi lain gugur, sesi ini tetap
+    audit("password_diganti", "users", g.user["id_user"], "Ganti password sendiri")
+    flash("Password berhasil diganti.", "success")
+    return redirect(dashboard_url())
