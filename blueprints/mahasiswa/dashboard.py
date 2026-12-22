@@ -58,5 +58,15 @@ def dashboard():
                 ORDER BY t.tenggat_waktu LIMIT 5
                 """, (id_tahun, mhs["id_mahasiswa"], mhs["id_mahasiswa"], datetime.now()))
             tugas_dekat = cur.fetchall()
-    return render_template("mahasiswa/dashboard.html", stat=stat, tahun=tahun, hari=hari,
+    with get_db_cursor() as (_, cur):
+        cur.execute(
+            """
+            SELECT mk.kode_matkul, ROUND(AVG(p.nilai), 2) AS rata
+            FROM pengumpulan_tugas p JOIN tugas t ON t.id_tugas = p.id_tugas
+            JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul
+            WHERE p.id_mahasiswa = %s AND p.nilai IS NOT NULL
+            GROUP BY mk.kode_matkul ORDER BY mk.kode_matkul
+            """, (mhs["id_mahasiswa"],))
+        data_grafik = [[r["kode_matkul"], float(r["rata"])] for r in cur.fetchall()]
+    return render_template("mahasiswa/dashboard.html", data_grafik=data_grafik, stat=stat, tahun=tahun, hari=hari,
                            sesi_hari_ini=sesi_hari_ini, tugas_dekat=tugas_dekat, pengingat=pengingat)

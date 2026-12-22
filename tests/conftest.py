@@ -15,8 +15,8 @@ os.environ["DB_NAME"] = TEST_DB
 os.environ.setdefault("FLASK_SECRET_KEY", "kunci-rahasia-khusus-pengujian-1234567890")
 
 _nim_counter = itertools.count(1)
-SCHEMA = Path(__file__).resolve().parent.parent / "migrations" / "001_schema.sql"
-TABLES = ["audit_log", "tugas_pribadi", "prioritas_tugas_mahasiswa", "pengumpulan_tugas", "tugas",
+MIGRATIONS = Path(__file__).resolve().parent.parent / "migrations"
+TABLES = ["notifikasi", "materi", "pengumuman", "audit_log", "tugas_pribadi", "prioritas_tugas_mahasiswa", "pengumpulan_tugas", "tugas",
           "jadwal_kuliah", "peserta_kelas", "kelas_kuliah", "mata_kuliah", "tahun_akademik",
           "dosen", "mahasiswa", "users"]
 
@@ -42,9 +42,9 @@ def setup_database():
 
     conn = _conn(TEST_DB)
     cur = conn.cursor()
-    sql = "\n".join(l for l in SCHEMA.read_text(encoding="utf-8").splitlines() if not l.strip().startswith("--"))
-    for stmt in filter(None, (s.strip() for s in sql.split(";"))):
-        cur.execute(stmt)
+    from cli import jalankan_sql
+    for berkas in sorted(MIGRATIONS.glob("*.sql")):
+        jalankan_sql(cur, berkas)
     conn.commit()
     cur.close()
     conn.close()

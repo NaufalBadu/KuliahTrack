@@ -11,31 +11,47 @@ import click
 from accounts import AccountError, create_user
 from db import get_db_connection, get_db_cursor
 
-SCHEMA_FILE = Path(__file__).resolve().parent / "migrations" / "001_schema.sql"
+MIGRATIONS = Path(__file__).resolve().parent / "migrations"
+
+
+def jalankan_sql(cur, berkas):
+    baris = [b for b in berkas.read_text(encoding="utf-8").splitlines() if not b.strip().startswith("--")]
+    for perintah in "\n".join(baris).split(";"):
+        if perintah.strip():
+            cur.execute(perintah.strip())
 
 
 def register_cli(app):
     @app.cli.command("init-db")
     @click.option("--yes", is_flag=True, help="Lewati pertanyaan konfirmasi.")
     def init_db(yes):
-        """Membuat semua tabel dari migrations/001_schema.sql (MENGHAPUS data lama)."""
+        """Membuat semua tabel dari folder migrations (MENGHAPUS data lama)."""
         if os.environ.get("KT_ENV", "").lower() == "production" and not yes:
             raise click.ClickException("Di production, tambahkan --yes secara sadar.")
         if not yes:
             click.confirm("Semua tabel KuliahTrack akan DIHAPUS lalu dibuat ulang. Lanjutkan?", abort=True)
-        baris = [b for b in SCHEMA_FILE.read_text(encoding="utf-8").splitlines() if not b.strip().startswith("--")]
-        perintah = [p.strip() for p in "\n".join(baris).split(";") if p.strip()]
         conn = get_db_connection()
         try:
             cur = conn.cursor()
-            for p in perintah:
-                cur.execute(p)
+            for berkas in sorted(MIGRATIONS.glob("*.sql")):
+                jalankan_sql(cur, berkas)
             conn.commit()
             cur.execute("SHOW TABLES")
             jumlah = len(cur.fetchall())
         finally:
             conn.close()
         click.echo(f"Selesai: {jumlah} tabel dibuat.")
+
+    @app.cli.command("upgrade-db")
+    def upgrade_db():
+        """Menambah tabel baru (tahap 6) tanpa menghapus data."""
+        conn = get_db_connection()
+        try:
+            jalankan_sql(conn.cursor(), MIGRATIONS / "002_tahap6.sql")
+            conn.commit()
+        finally:
+            conn.close()
+        click.echo("Selesai: tabel tahap 6 siap.")
 
     @app.cli.command("create-admin")
     @click.option("--nama", prompt="Nama lengkap")

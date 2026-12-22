@@ -25,7 +25,7 @@
       </button>
 
       <div class="collapse navbar-collapse kt-navbar-collapse" id="ktNavMenu">
-        <ul class="navbar-nav mx-auto gap-1">
+        <ul class="navbar-nav flex-wrap justify-content-center mx-auto gap-1">
           {# Daftar menu per role. Tambahkan menu baru di sini setiap tahap selesai. #}
           {% set nav_items = {
             'admin': [
@@ -34,10 +34,13 @@
               ('admin.tahun_list',  'Tahun Akademik', ('admin.tahun',)),
               ('admin.matkul_list', 'Mata Kuliah',    ('admin.matkul',)),
               ('admin.kelas_list',  'Kelas',          ('admin.kelas', 'admin.jadwal')),
+              ('umum.pengumuman',   'Pengumuman',     ('umum.pengumuman',)),
             ],
             'dosen': [
               ('dosen.dashboard',  'Dashboard',  ('dosen.dashboard',)),
               ('dosen.kelas_list', 'Kelas Saya', ('dosen.kelas', 'dosen.tugas', 'dosen.nilai', 'dosen.pengumpulan', 'dosen.rekap')),
+              ('umum.materi_kelas', 'Materi',     ('umum.materi',)),
+              ('umum.pengumuman', 'Pengumuman',   ('umum.pengumuman',)),
             ],
             'mahasiswa': [
               ('mahasiswa.dashboard', 'Dashboard', ('mahasiswa.dashboard',)),
@@ -46,6 +49,8 @@
               ('mahasiswa.tugas_list', 'Tugas',    ('mahasiswa.tugas',)),
               ('mahasiswa.prioritas', 'Prioritas', ('mahasiswa.prioritas',)),
               ('mahasiswa.pribadi_list', 'Catatan', ('mahasiswa.pribadi',)),
+              ('umum.materi_kelas', 'Materi', ('umum.materi',)),
+              ('umum.pengumuman', 'Pengumuman', ('umum.pengumuman',)),
             ],
           }[current_user.role] %}
           {% for endpoint, label, prefixes in nav_items %}
@@ -59,6 +64,10 @@
           <button type="button" class="kt-theme-btn" data-theme-toggle title="Ganti Tema Gelap/Terang" aria-label="Ganti Tema">
             <i class="bi bi-sun" data-theme-icon></i>
           </button>
+
+          <a href="{{ url_for('umum.notifikasi') }}" class="kt-theme-btn text-decoration-none position-relative" title="Notifikasi" aria-label="Notifikasi">
+            <i class="bi bi-bell"></i>{% if jumlah_notifikasi %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ jumlah_notifikasi }}</span>{% endif %}
+          </a>
 
           <div class="kt-user-pill">
             <span class="kt-avatar">{{ current_user.nama_lengkap[0]|upper }}</span>
@@ -124,6 +133,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/grafik.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

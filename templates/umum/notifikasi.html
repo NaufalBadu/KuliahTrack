@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state, pagination %}
+{% block title %}Notifikasi — KuliahTrack{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="kt-page-title mb-0">Notifikasi</h1>
+  {% if jumlah_notifikasi %}<form method="POST" action="{{ url_for('umum.notifikasi_baca_semua') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="kt-btn-secondary" type="submit">Tandai semua dibaca</button></form>{% endif %}
+</div>
+{% for n in daftar %}
+<form method="POST" action="{{ url_for('umum.notifikasi_buka', id_notifikasi=n.id_notifikasi) }}" class="kt-card mb-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="kt-card-body btn w-100 text-start" style="color: var(--kt-text);">
+    <div class="{{ 'fw-bold' if not n.dibaca else '' }}">{% if not n.dibaca %}<span class="badge text-bg-primary me-1">baru</span>{% endif %}{{ n.pesan }}</div>
+    <div class="small" style="color: var(--kt-text-muted);">{{ n.created_at|waktu }}</div>
+  </button>
+</form>
+{% else %}
+  {{ empty_state('bi-bell', 'Belum ada notifikasi', 'Tugas, nilai, materi, dan pengumuman baru akan muncul di sini.') }}
+{% endfor %}
+{{ pagination(p) }}
+{% endblock %}

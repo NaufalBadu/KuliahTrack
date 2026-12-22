@@ -1,8 +1,10 @@
 """Fungsi bantu umum: paginasi, pembersihan input, dan format jam."""
+import csv
+import io
 import re
 from datetime import datetime, time, timedelta
 
-from flask import request
+from flask import Response, request
 
 PER_PAGE = 10
 
@@ -84,3 +86,20 @@ def fmt_datetime(value):
 def input_datetime(value):
     """Nilai untuk <input type=datetime-local>."""
     return value.strftime("%Y-%m-%dT%H:%M") if value else ""
+
+
+def aman_csv(nilai):
+    """Cegah formula injection saat CSV dibuka di Excel."""
+    teks = "" if nilai is None else str(nilai)
+    return "'" + teks if teks[:1] in ("=", "+", "-", "@", "\t", "\r") else teks
+
+
+def respons_csv(nama_berkas, kepala, baris):
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow([aman_csv(k) for k in kepala])
+    for b in baris:
+        w.writerow([aman_csv(x) for x in b])
+    nama = re.sub(r"[^A-Za-z0-9_-]+", "-", nama_berkas)
+    return Response("\ufeff" + buf.getvalue(), mimetype="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{nama}.csv"'})

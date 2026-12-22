@@ -4,6 +4,7 @@ from datetime import datetime
 from flask import flash, redirect, render_template, request, url_for
 
 from db import get_db_cursor
+from notifikasi import kirim_ke_kelas
 from security import audit, role_required
 from uploads import UploadError, daftar_ekstensi, delete_upload, has_file, nama_tampil, save_upload, send_upload
 from utils import clean, parse_datetime
@@ -66,6 +67,8 @@ def tugas_new(id_kelas):
                 delete_upload("tugas", lampiran)
                 raise
             audit("tugas_dibuat", "tugas", id_tugas, f"{kelas['kode_matkul']} {kelas['kode_kelas']}: {form['judul']}")
+            kirim_ke_kelas(id_kelas, f"Tugas baru {kelas['kode_matkul']}: {form['judul']}",
+                           url_for("mahasiswa.tugas_detail", id_tugas=id_tugas))
             flash("Tugas berhasil dibuat.", "success")
             return redirect(url_for("dosen.tugas_detail", id_tugas=id_tugas))
         for e in errors:

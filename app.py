@@ -8,7 +8,7 @@ import mysql.connector
 from flask import Flask, jsonify, render_template
 from werkzeug.exceptions import Forbidden
 
-from blueprints import admin, auth, dosen, mahasiswa
+from blueprints import admin, auth, dosen, mahasiswa, umum
 from cli import register_cli
 from dotenv import load_dotenv
 from security import init_security, wants_json
@@ -41,7 +41,7 @@ def create_app(test_config=None):
     app.jinja_env.filters["jam"] = fmt_time
     app.jinja_env.filters["waktu"] = fmt_datetime
     app.jinja_env.filters["input_waktu"] = input_datetime
-    for module in (auth, admin, dosen, mahasiswa):
+    for module in (auth, admin, dosen, mahasiswa, umum):
         app.register_blueprint(module.bp)
     register_error_handlers(app)
     register_cli(app)

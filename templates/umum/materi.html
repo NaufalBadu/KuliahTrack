@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state, pagination %}
+{% block title %}Materi {{ kelas.kode_matkul }} — KuliahTrack{% endblock %}
+{% block content %}
+<a href="{{ url_for('umum.materi_kelas') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> Semua kelas</a>
+<h1 class="kt-page-title mt-1 mb-4">Materi {{ kelas.kode_matkul }} Kelas {{ kelas.kode_kelas }}</h1>
+{% if current_user.role == 'dosen' %}
+<div class="kt-card mb-4"><div class="kt-card-body">
+  <form method="POST" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="kt-label" for="judul">Judul</label>
+    <input class="kt-input mb-3" name="judul" id="judul" maxlength="150" value="{{ form.judul or '' }}" required>
+    <label class="kt-label" for="deskripsi">Deskripsi</label>
+    <textarea class="kt-input mb-3" name="deskripsi" id="deskripsi" rows="3" maxlength="2000">{{ form.deskripsi or '' }}</textarea>
+    <label class="kt-label" for="tautan">Tautan (opsional)</label>
+    <input class="kt-input mb-3" type="url" name="tautan" id="tautan" maxlength="500" value="{{ form.tautan or '' }}">
+    <label class="kt-label" for="berkas">Berkas (maks. 10 MB)</label>
+    <input class="kt-input mb-1" type="file" name="berkas" id="berkas">
+    <div class="small mb-3" style="color: var(--kt-text-muted);">{{ ekstensi }}</div>
+    <button class="kt-btn-primary" type="submit">Tambah Materi</button>
+  </form>
+</div></div>
+{% endif %}
+{% for m in daftar %}
+<div class="kt-card mb-3"><div class="kt-card-body">
+  <div class="d-flex justify-content-between gap-2">
+    <h2 class="h5 fw-bold mb-1">{{ m.judul }}</h2>
+    {% if current_user.role == 'dosen' %}<button type="button" class="kt-btn-action-delete" data-delete-url="{{ url_for('umum.materi_hapus', id_materi=m.id_materi) }}" data-delete-name="{{ m.judul }}">Hapus</button>{% endif %}
+  </div>
+  <div class="small mb-2" style="color: var(--kt-text-muted);">{{ m.created_at|waktu }}</div>
+  {% if m.deskripsi %}<div class="mb-2" style="white-space: pre-wrap;">{{ m.deskripsi }}</div>{% endif %}
+  {% if m.berkas %}<a class="kt-btn-secondary text-decoration-none me-2" href="{{ url_for('umum.materi_unduh', id_materi=m.id_materi) }}"><i class="bi bi-download"></i> {{ m.nama_berkas }}</a>{% endif %}
+  {% if m.tautan %}<a class="kt-btn-secondary text-decoration-none" href="{{ m.tautan }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-link-45deg"></i> Buka tautan</a>{% endif %}
+</div></div>
+{% else %}
+  {{ empty_state('bi-folder', 'Belum ada materi', 'Materi dari dosen akan muncul di sini.') }}
+{% endfor %}
+{% endblock %}

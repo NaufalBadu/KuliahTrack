@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_grafik.html" import grafik %}
 {% from "_macros.html" import empty_state %}
 {% block title %}Rekap Nilai — KuliahTrack{% endblock %}
 
@@ -34,4 +35,5 @@
     {{ empty_state('bi-table', 'Belum ada data nilai', 'Rekap muncul setelah kelas memiliki peserta dan tugas.') }}
   {% endif %}
 </div>
+{{ grafik('Rata-rata Nilai per Tugas', data_grafik, 100) }}
 {% endblock %}

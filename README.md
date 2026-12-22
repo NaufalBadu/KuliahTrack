@@ -12,7 +12,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 3 | Mahasiswa: KRS mandiri dan jadwal resmi | selesai |
 | 4 | Dosen: tugas, pengumpulan, penilaian, rekap nilai | selesai |
 | 5 | Matriks Eisenhower, prioritas pribadi, catatan pribadi, dan pengingat | selesai (belum diuji otomatis) |
-| 6 | Notifikasi, pengumuman, materi, grafik, ekspor | rencana |
+| 6 | Notifikasi, pengumuman, materi, grafik, ekspor | selesai |
 | 7 | Tes tambahan, perbaikan keamanan, laporan | rencana |
 
 ## Fitur tahap 1
@@ -130,3 +130,7 @@ tests/              # tes otomatis pytest
   `python -c "import secrets; print(secrets.token_hex(32))"`
 - Aktifkan `FLASK_COOKIE_SECURE=True` bila memakai HTTPS dan jangan menjalankan dengan `FLASK_DEBUG=True`.
 - Jangan pernah meng-commit berkas `.env`.
+
+## Upgrade ke tahap 6
+
+Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel).
