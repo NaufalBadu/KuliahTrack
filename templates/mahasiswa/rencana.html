@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Rencana Belajar — KuliahTrack{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="kt-page-title">Rencana Belajar</h1>
+  <p class="kt-page-subtitle">Langkah tugasmu ditaruh di jam kosong, di luar jadwal kuliah. Tenggat terdekat didahulukan.</p>
+</div>
+
+{% for p in peringatan %}
+<div class="alert alert-warning rounded-3 border-0">
+  <strong>Waktunya tidak cukup:</strong> <a href="{{ p.url }}" class="alert-link">{{ p.judul }}</a>
+  kurang {{ '%g'|format(p.kurang_jam) }} jam {{ 'dalam 60 hari ke depan' if p.lewat else 'sebelum ' ~ (p.tenggat|waktu) }}.
+  Tambah jam belajar atau kurangi hari libur.
+</div>
+{% endfor %}
+
+<div class="kt-card mb-4">
+  <div class="kt-card-header"><span class="fw-bold"><i class="bi bi-clock"></i> Jam Belajar Saya</span></div>
+  <div class="kt-card-body">
+    <form method="POST" action="{{ url_for('mahasiswa.rencana_jam') }}" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-6 col-md-2"><label class="kt-label d-block" for="mulai">Mulai</label>
+        <input type="time" id="mulai" name="mulai" class="form-control kt-input" value="{{ jam.mulai|jam }}" required></div>
+      <div class="col-6 col-md-2"><label class="kt-label d-block" for="selesai">Selesai</label>
+        <input type="time" id="selesai" name="selesai" class="form-control kt-input" value="{{ jam.selesai|jam }}" required></div>
+      <div class="col-md-6">
+        <span class="kt-label d-block">Hari libur belajar</span>
+        {% for h in nama_hari %}<label class="me-3 small"><input type="checkbox" name="libur" value="{{ loop.index0 }}" {% if loop.index0 in jam.libur %}checked{% endif %}> {{ h }}</label>{% endfor %}
+      </div>
+      <div class="col-md-2"><button type="submit" class="kt-btn-primary w-100">Simpan</button></div>
+    </form>
+  </div>
+</div>
+
+{% for h in hari %}
+<div class="kt-card mb-3">
+  <div class="kt-card-header"><span class="fw-bold">{{ 'Hari ini' if loop.first else h.nama }}</span>
+    <span class="small ms-2" style="color: var(--kt-text-muted);">{{ h.tanggal.strftime('%d/%m') }}</span></div>
+  <div class="kt-card-body">
+    {% for s in h.sesi %}
+    <a href="{{ s.url }}" class="d-flex gap-3 text-decoration-none p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft); color: var(--kt-text);">
+      <span class="fw-bold text-nowrap" style="color: var(--kt-primary-text);">{{ s.mulai.strftime('%H:%M') }} - {{ s.selesai.strftime('%H:%M') }}</span>
+      <span class="text-break"><span class="fw-semibold">{{ s.langkah }}</span><span class="small d-block" style="color: var(--kt-text-muted);">{{ s.judul }}{% if s.lewat %} &middot; sudah lewat tenggat{% endif %}</span></span>
+    </a>
+    {% else %}
+    <div class="small" style="color: var(--kt-text-muted);">{{ 'Libur belajar.' if h.libur else 'Tidak ada sesi.' }}</div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+{% if belum %}
+<div class="kt-card mt-4">
+  <div class="kt-card-header"><span class="fw-bold">Belum masuk rencana</span></div>
+  <div class="kt-card-body">
+    <div class="small mb-2" style="color: var(--kt-text-muted);">Tugas berikut belum dipecah menjadi langkah. Buka tugasnya, lalu isi Pecah Tugas.</div>
+    {% for it in belum %}<a href="{{ it.url }}" class="d-block mb-1">{{ it.judul }}</a>{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

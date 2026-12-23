@@ -26,6 +26,21 @@
 </div>
 {% endif %}
 
+{% if sesi_belajar or kurang_waktu %}
+<div class="kt-card mb-4">
+  <div class="kt-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold"><i class="bi bi-calendar2-check"></i> Sesi Belajar Hari Ini</span>
+    <a href="{{ url_for('mahasiswa.rencana') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);">Rencana 7 hari</a>
+  </div>
+  <div class="kt-card-body">
+    {% if kurang_waktu %}<div class="small text-warning mb-2"><i class="bi bi-exclamation-triangle"></i> {{ kurang_waktu }} tugas kekurangan waktu. Lihat rencana.</div>{% endif %}
+    {% for s in sesi_belajar %}
+    <a href="{{ s.url }}" class="d-block text-decoration-none mb-1" style="color: var(--kt-text);"><strong>{{ s.mulai.strftime('%H:%M') }} - {{ s.selesai.strftime('%H:%M') }}</strong> &middot; {{ s.langkah }} <span class="small" style="color: var(--kt-text-muted);">({{ s.judul }})</span></a>
+    {% else %}<div class="small" style="color: var(--kt-text-muted);">Tidak ada sesi tersisa hari ini.</div>{% endfor %}
+  </div>
+</div>
+{% endif %}
+
 <div class="kt-card mb-4">
   <div class="kt-card-header"><span class="fw-bold">Radar Beban 4 Minggu</span></div>
   <div class="kt-card-body">

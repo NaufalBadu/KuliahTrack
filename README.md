@@ -18,6 +18,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 9 | Kerjakan Sekarang, Radar Beban 4 minggu, bobot tugas | selesai |
 | 10 | Cek Tabrakan untuk dosen, Pecah Tugas | selesai |
 | 11 | Pengingat di laptop: notifikasi browser dan ekspor kalender | selesai |
+| 12 | Rencana Belajar Otomatis | selesai |
 
 ## Fitur tahap 1
 
@@ -92,6 +93,13 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
   dapat mengabaikan alarm di dalam berkas. Buat kalender terpisah bernama "KuliahTrack", atur notifikasi bawaannya
   (1 hari dan 3 jam), lalu impor berkas ke kalender itu.
 
+## Fitur tahap 12: Rencana Belajar Otomatis
+
+Menu **Rencana** menaruh langkah Pecah Tugas yang belum selesai ke jam belajarmu (bawaan 19.00-22.00) di luar jadwal
+kuliah. Tenggat terdekat didahulukan, satu sesi 30 menit sampai 2 jam dengan jeda 15 menit (sisa langkah yang lebih
+pendek boleh kurang dari 30 menit), dan tidak ada sesi sesudah tenggat. Tugas yang waktunya tidak cukup diberi
+peringatan. Tugas tanpa langkah tidak dijadwalkan.
+
 ## Menjalankan di komputer lokal
 
 Kebutuhan: Python 3.10+, MySQL atau MariaDB (misalnya dari XAMPP), dan Git.
@@ -161,4 +169,4 @@ tests/              # tes otomatis pytest
 ## Upgrade database lama
 
 Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel).
-Wajib dijalankan setelah mengambil tahap 8, 9, atau 10.
+Wajib dijalankan setelah mengambil tahap 8, 9, 10, atau 12.
