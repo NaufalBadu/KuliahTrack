@@ -6,7 +6,7 @@
   <a href="{{ url_for('mahasiswa.tugas_list') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> Daftar Tugas</a>
   <h1 class="kt-page-title mt-1">{{ t.judul }} <span class="badge {{ t.badge }} fs-6 align-middle">{{ t.label }}</span></h1>
   <p class="kt-page-subtitle">{{ t.kode_matkul }} - {{ t.nama_matkul }} (Kelas {{ t.kode_kelas }}) &middot; {{ t.dosen }}<br>
-    Tenggat: <strong>{{ t.tenggat_waktu|waktu }}</strong></p>
+    Tenggat: <strong>{{ t.tenggat_waktu|waktu }}</strong> &middot; Bobot {{ t.bobot }}</p>
 </div>
 
 {% if t.deskripsi or nama_lampiran %}

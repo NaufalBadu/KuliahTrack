@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 import click
+import mysql.connector
 
 from accounts import AccountError, create_user
 from db import get_db_connection, get_db_cursor
@@ -49,7 +50,11 @@ def register_cli(app):
         try:
             cur = conn.cursor()
             for berkas in sorted(MIGRATIONS.glob("*.sql"))[1:]:  # 001 menghapus data, dilewati
-                jalankan_sql(cur, berkas)
+                try:
+                    jalankan_sql(cur, berkas)
+                except mysql.connector.Error as err:
+                    if err.errno != 1060:  # kolom sudah ada: upgrade-db aman dijalankan berulang
+                        raise
             conn.commit()
         finally:
             conn.close()

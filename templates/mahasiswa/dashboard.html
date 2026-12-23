@@ -12,11 +12,45 @@
   </p>
 </div>
 
+{% if sekarang_kerjakan %}
+<div class="kt-card mb-4" style="border-left: 4px solid var(--kt-primary-text);">
+  <div class="kt-card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <div class="small fw-bold" style="color: var(--kt-primary-text);"><i class="bi bi-lightning-charge-fill"></i> Kerjakan Sekarang</div>
+      <div class="h5 fw-bold mb-1">{{ sekarang_kerjakan.judul }}</div>
+      <div class="small" style="color: var(--kt-text-muted);">{{ sekarang_kerjakan.matkul or 'Pribadi' }} &middot; {{ sekarang_kerjakan.alasan }}</div>
+    </div>
+    <a href="{{ sekarang_kerjakan.url }}" class="kt-btn-primary text-decoration-none">Buka tugas</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="kt-card mb-4">
+  <div class="kt-card-header"><span class="fw-bold">Radar Beban 4 Minggu</span></div>
+  <div class="kt-card-body">
+    <div class="row g-3">
+      {% for m in radar %}
+      <div class="col-6 col-lg-3">
+        <div class="h-100 p-3 rounded-3 {{ 'border border-danger' if m.padat }}" style="background: var(--kt-primary-soft);">
+          <div class="fw-semibold">{{ m.label }}</div>
+          <div class="small" style="color: var(--kt-text-muted);">{{ m.rentang }}</div>
+          <div class="h3 fw-bold my-1 {{ 'text-danger' if m.padat }}">{{ m.jumlah }}</div>
+          <div class="small fw-semibold {{ 'text-danger' if m.padat }}">{{ 'Padat' if m.padat else 'Ringan' if m.jumlah else 'Kosong' }}</div>
+          {% for it in m['items'][:3] %}<a href="{{ it.url }}" class="d-block small text-truncate text-decoration-none" style="color: var(--kt-text);">{{ it.judul }}</a>{% endfor %}
+          {% if m.jumlah > 3 %}<div class="small" style="color: var(--kt-text-muted);">+{{ m.jumlah - 3 }} lainnya</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="small mt-2" style="color: var(--kt-text-muted);">Menghitung tugas yang belum dikumpulkan dan catatan yang belum selesai. Padat berarti 3 atau lebih dalam seminggu.</div>
+  </div>
+</div>
+
 <div class="row g-3 mb-4">
   {{ stat_card('Kelas Diikuti', stat.kelas, 'Semester berjalan', 'bi-people', 'rgba(79, 70, 229, 0.16)', '#818cf8') }}
   {{ stat_card('Total SKS', stat.sks, 'Dari KRS semester ini', 'bi-journal-check', 'rgba(14, 165, 233, 0.16)', '#38bdf8') }}
   {{ stat_card('Tugas Belum Dikumpul', stat.belum_dikumpul, 'Dari dosen, belum lewat tenggat', 'bi-clock', 'rgba(245, 158, 11, 0.16)', '#fbbf24', 'text-warning') }}
-  {{ stat_card('Rata-rata Nilai', stat.rata_nilai if stat.rata_nilai is not none else '-', 'Dari tugas yang sudah dinilai', 'bi-award', 'rgba(16, 185, 129, 0.16)', '#34d399') }}
+  {{ stat_card('Rata-rata Nilai', stat.rata_nilai if stat.rata_nilai is not none else '-', 'Berbobot, dari tugas yang dinilai', 'bi-award', 'rgba(16, 185, 129, 0.16)', '#34d399') }}
 </div>
 
 {% if pengingat %}

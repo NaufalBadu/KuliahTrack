@@ -15,7 +15,7 @@ from .common import get_mahasiswa, get_tahun_aktif
 MAKS_JAWABAN = 10000
 
 TUGAS_SQL = """
-    SELECT t.id_tugas, t.id_kelas, t.judul, t.deskripsi, t.tenggat_waktu, t.kepentingan, t.lampiran,
+    SELECT t.id_tugas, t.id_kelas, t.judul, t.deskripsi, t.tenggat_waktu, t.kepentingan, t.bobot, t.lampiran,
            mk.kode_matkul, mk.nama_matkul, k.kode_kelas, u.nama_lengkap AS dosen,
            p.id_pengumpulan, p.status AS status_kumpul, p.waktu_kumpul, p.nilai, p.feedback,
            p.isi_jawaban, p.file_path, p.file_asli

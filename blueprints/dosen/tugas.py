@@ -7,7 +7,7 @@ from db import get_db_cursor
 from notifikasi import kirim_ke_kelas
 from security import audit, role_required
 from uploads import UploadError, daftar_ekstensi, delete_upload, has_file, nama_tampil, save_upload, send_upload
-from utils import clean, parse_datetime
+from utils import clean, parse_datetime, parse_int
 
 from . import bp
 from .common import get_dosen, get_kelas_milik, get_tugas_milik
@@ -21,6 +21,7 @@ def _baca_form():
         "deskripsi": request.form.get("deskripsi", "").strip(),
         "tenggat_waktu": request.form.get("tenggat_waktu", "").strip(),
         "kepentingan": request.form.get("kepentingan", "Penting"),
+        "bobot": request.form.get("bobot", "1").strip(),
     }
 
 
@@ -36,6 +37,8 @@ def _validasi(form, tenggat_harus_masa_depan):
         errors.append("Tenggat waktu harus di masa depan.")
     if form["kepentingan"] not in KEPENTINGAN:
         errors.append("Tingkat kepentingan harus Penting atau Biasa.")
+    if parse_int(form["bobot"]) not in range(1, 101):
+        errors.append("Bobot harus bilangan bulat 1-100.")
     return tenggat, errors
 
 
@@ -45,7 +48,7 @@ def tugas_new(id_kelas):
     with get_db_cursor() as (_, cur):
         idd = get_dosen(cur)["id_dosen"]
         kelas = get_kelas_milik(cur, id_kelas, idd)
-    form = {"kepentingan": "Penting"}
+    form = {"kepentingan": "Penting", "bobot": "1"}
     if request.method == "POST":
         form = _baca_form()
         tenggat, errors = _validasi(form, tenggat_harus_masa_depan=True)
@@ -59,9 +62,9 @@ def tugas_new(id_kelas):
             try:
                 with get_db_cursor() as (_, cur):
                     cur.execute(
-                        "INSERT INTO tugas (id_kelas, id_dosen, judul, deskripsi, tenggat_waktu, kepentingan, lampiran) "
-                        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                        (id_kelas, idd, form["judul"], form["deskripsi"] or None, tenggat, form["kepentingan"], lampiran))
+                        "INSERT INTO tugas (id_kelas, id_dosen, judul, deskripsi, tenggat_waktu, kepentingan, lampiran, bobot) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                        (id_kelas, idd, form["judul"], form["deskripsi"] or None, tenggat, form["kepentingan"], lampiran, int(form["bobot"])))
                     id_tugas = cur.lastrowid
             except Exception:
                 delete_upload("tugas", lampiran)
@@ -84,7 +87,7 @@ def tugas_edit(id_tugas):
         idd = get_dosen(cur)["id_dosen"]
         tugas = get_tugas_milik(cur, id_tugas, idd)
     kelas = {"kode_matkul": tugas["kode_matkul"], "nama_matkul": tugas["nama_matkul"], "kode_kelas": tugas["kode_kelas"], "id_kelas": tugas["id_kelas"]}
-    form = {"judul": tugas["judul"], "deskripsi": tugas["deskripsi"] or "", "kepentingan": tugas["kepentingan"],
+    form = {"judul": tugas["judul"], "deskripsi": tugas["deskripsi"] or "", "kepentingan": tugas["kepentingan"], "bobot": str(tugas["bobot"]),
             "tenggat_waktu": tugas["tenggat_waktu"].strftime("%Y-%m-%dT%H:%M")}
     if request.method == "POST":
         form = _baca_form()
@@ -104,8 +107,8 @@ def tugas_edit(id_tugas):
             try:
                 with get_db_cursor() as (_, cur):
                     cur.execute(
-                        "UPDATE tugas SET judul = %s, deskripsi = %s, tenggat_waktu = %s, kepentingan = %s, lampiran = %s "
-                        "WHERE id_tugas = %s", (form["judul"], form["deskripsi"] or None, tenggat, form["kepentingan"], lampiran, id_tugas))
+                        "UPDATE tugas SET judul = %s, deskripsi = %s, tenggat_waktu = %s, kepentingan = %s, lampiran = %s, bobot = %s "
+                        "WHERE id_tugas = %s", (form["judul"], form["deskripsi"] or None, tenggat, form["kepentingan"], lampiran, int(form["bobot"]), id_tugas))
             except Exception:
                 delete_upload("tugas", baru)
                 raise
