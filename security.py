@@ -188,6 +188,7 @@ def init_security(app):
     app.extensions["login_throttle"] = Pembatas()
     # Registrasi dibatasi per alamat IP. Cukup longgar untuk jaringan kampus bersama.
     app.extensions["batas_registrasi"] = Pembatas(max_attempts=10, window=3600, lock_seconds=3600)
+    app.extensions["batas_lupa"] = Pembatas(max_attempts=5, window=3600, lock_seconds=3600)
     app.before_request(verify_csrf)
     app.before_request(load_current_user)
 

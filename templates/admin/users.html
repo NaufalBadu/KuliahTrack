@@ -11,6 +11,30 @@
   <a href="{{ url_for('admin.user_new') }}" class="kt-btn-primary text-decoration-none"><i class="bi bi-plus-lg"></i> Tambah Pengguna</a>
 </div>
 
+{% if permintaan %}
+<div class="kt-card mb-3">
+  <div class="kt-card-header"><span class="fw-bold"><i class="bi bi-key"></i> Permintaan Reset Password ({{ permintaan|length }})</span></div>
+  <div class="kt-card-body">
+    <div class="small mb-2" style="color: var(--kt-text-muted);">Siapa pun bisa mengirim permintaan. Pastikan dulu pemilik akun yang memintanya.</div>
+    {% for r in permintaan %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft);">
+      <span class="text-break"><strong>{{ r.nama_lengkap }}</strong> <span class="small">{{ r.email }} &middot; {{ r.waktu|waktu }}</span></span>
+      <span class="d-inline-flex gap-2">
+        {% if r.id_user != current_user.id_user %}
+        <form method="POST" action="{{ url_for('admin.user_reset', id_user=r.id_user) }}" class="m-0" data-confirm="{{ "Buat password sementara baru untuk " ~ r.nama_lengkap ~ "?" }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="kt-btn-action-edit">Buat password baru</button>
+        </form>
+        {% endif %}
+        <form method="POST" action="{{ url_for('admin.user_tolak_reset', id_user=r.id_user) }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="kt-btn-action-edit">Abaikan</button>
+        </form>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
 <form method="GET" class="kt-card kt-card-body mb-3 row g-2 align-items-end">
   <div class="col-md-5">
     <label class="kt-label">Cari</label>

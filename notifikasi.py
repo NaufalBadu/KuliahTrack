@@ -24,6 +24,15 @@ def kirim_ke_kelas(id_kelas, pesan, url):
         log.exception("Gagal mengirim notifikasi kelas")
 
 
+def kirim_ke_admin(pesan, url):
+    try:
+        with get_db_cursor() as (_, cur):
+            cur.execute("SELECT id_user FROM users WHERE role = 'admin' AND status = 'aktif'")
+            _simpan(cur, [r["id_user"] for r in cur.fetchall()], pesan, url)
+    except Exception:  # noqa: BLE001
+        log.exception("Gagal mengirim notifikasi admin")
+
+
 def kirim_ke_mahasiswa(id_mahasiswa, pesan, url):
     try:
         with get_db_cursor() as (_, cur):

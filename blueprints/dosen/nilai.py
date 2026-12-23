@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import re
+from datetime import datetime
 from decimal import Decimal
 
 from flask import Response, abort, flash, redirect, render_template, request, url_for
@@ -102,22 +103,30 @@ def pengumpulan_berkas(id_pengumpulan):
     return send_upload("jawaban", p["file_path"], p["file_asli"])
 
 
-def _data_rekap(cur, id_kelas):
+def _data_rekap(cur, id_kelas, terlewat_nol=False):
     cur.execute(
         "SELECT pk.id_mahasiswa, m.nim, u.nama_lengkap FROM peserta_kelas pk JOIN mahasiswa m ON m.id_mahasiswa = pk.id_mahasiswa "
         "JOIN users u ON u.id_user = m.id_user WHERE pk.id_kelas = %s AND pk.status = 'aktif' ORDER BY u.nama_lengkap", (id_kelas,))
     peserta = cur.fetchall()
-    cur.execute("SELECT id_tugas, judul, bobot FROM tugas WHERE id_kelas = %s ORDER BY tenggat_waktu, id_tugas", (id_kelas,))
+    cur.execute("SELECT id_tugas, judul, bobot, tenggat_waktu FROM tugas WHERE id_kelas = %s ORDER BY tenggat_waktu, id_tugas", (id_kelas,))
     tugas = cur.fetchall()
     cur.execute(
         "SELECT p.id_tugas, p.id_mahasiswa, p.nilai, p.status FROM pengumpulan_tugas p JOIN tugas t ON t.id_tugas = p.id_tugas "
         "WHERE t.id_kelas = %s", (id_kelas,))
     peta = {(r["id_tugas"], r["id_mahasiswa"]): r for r in cur.fetchall()}
+    sekarang = datetime.now()
     for m in peserta:
-        dinilai = [(peta[k]["nilai"], t["bobot"]) for t in tugas
-                   if (k := (t["id_tugas"], m["id_mahasiswa"])) in peta and peta[k]["nilai"] is not None]
-        m["rata_rata"] = (sum(n * w for n, w in dinilai) / sum(w for _, w in dinilai)).quantize(Decimal("0.01")) if dinilai else None
-        m["sel"] = [peta.get((t["id_tugas"], m["id_mahasiswa"])) for t in tugas]
+        m["sel"] = []
+        dihitung = []
+        for t in tugas:
+            sel = peta.get((t["id_tugas"], m["id_mahasiswa"]))
+            # Terlewat: belum mengumpulkan sama sekali dan tenggat sudah lewat. Yang menunggu dinilai tidak dihitung.
+            if sel is None and terlewat_nol and t["tenggat_waktu"] < sekarang:
+                sel = {"nilai": Decimal(0), "status": "terlewat"}
+            m["sel"].append(sel)
+            if sel and sel["nilai"] is not None:
+                dihitung.append((sel["nilai"], t["bobot"]))
+        m["rata_rata"] = (sum(n * w for n, w in dihitung) / sum(w for _, w in dihitung)).quantize(Decimal("0.01")) if dihitung else None
     return peserta, tugas
 
 
@@ -126,13 +135,14 @@ def _data_rekap(cur, id_kelas):
 def rekap(id_kelas):
     with get_db_cursor() as (_, cur):
         kelas = get_kelas_milik(cur, id_kelas, get_dosen(cur)["id_dosen"])
-        peserta, tugas = _data_rekap(cur, id_kelas)
+        terlewat = request.args.get("terlewat") == "1"
+        peserta, tugas = _data_rekap(cur, id_kelas, terlewat)
     data_grafik = []
     for i, t in enumerate(tugas):
-        nilai = [m["sel"][i]["nilai"] for m in peserta if m["sel"][i] and m["sel"][i]["nilai"] is not None]
+        nilai = [m["sel"][i]["nilai"] for m in peserta if m["sel"][i] and m["sel"][i]["nilai"] is not None and m["sel"][i]["status"] != "terlewat"]
         if nilai:
             data_grafik.append([t["judul"], round(float(sum(nilai)) / len(nilai), 2)])
-    return render_template("dosen/rekap.html", kelas=kelas, peserta=peserta, tugas=tugas, data_grafik=data_grafik)
+    return render_template("dosen/rekap.html", kelas=kelas, peserta=peserta, tugas=tugas, data_grafik=data_grafik, terlewat=terlewat)
 
 
 @bp.route("/kelas/<int:id_kelas>/nilai.csv")
@@ -140,7 +150,7 @@ def rekap(id_kelas):
 def rekap_csv(id_kelas):
     with get_db_cursor() as (_, cur):
         kelas = get_kelas_milik(cur, id_kelas, get_dosen(cur)["id_dosen"])
-        peserta, tugas = _data_rekap(cur, id_kelas)
+        peserta, tugas = _data_rekap(cur, id_kelas, request.args.get("terlewat") == "1")
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["NIM", "Nama"] + [aman_csv(t["judul"]) for t in tugas] + ["Rata-rata"])
