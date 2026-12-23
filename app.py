@@ -52,7 +52,10 @@ def create_app(test_config=None):
         resp.headers.setdefault("X-Frame-Options", "DENY")
         resp.headers.setdefault("Referrer-Policy", "same-origin")
         resp.headers.setdefault("Content-Security-Policy",
-                                "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'")
+                                "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; "
+                                "script-src 'self' "
+                                "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js "
+                                "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js")
         if g.get("user"):
             resp.headers.setdefault("Cache-Control", "no-store")
         return resp

@@ -16,7 +16,7 @@ os.environ.setdefault("FLASK_SECRET_KEY", "kunci-rahasia-khusus-pengujian-123456
 
 _nim_counter = itertools.count(1)
 MIGRATIONS = Path(__file__).resolve().parent.parent / "migrations"
-TABLES = ["notifikasi", "materi", "pengumuman", "audit_log", "tugas_pribadi", "prioritas_tugas_mahasiswa", "pengumpulan_tugas", "tugas",
+TABLES = ["percobaan", "notifikasi", "materi", "pengumuman", "audit_log", "tugas_pribadi", "prioritas_tugas_mahasiswa", "pengumpulan_tugas", "tugas",
           "jadwal_kuliah", "peserta_kelas", "kelas_kuliah", "mata_kuliah", "tahun_akademik",
           "dosen", "mahasiswa", "users"]
 

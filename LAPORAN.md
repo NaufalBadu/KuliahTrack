@@ -1,4 +1,4 @@
-# Laporan Tahap 7: Pengujian dan Keamanan KuliahTrack
+# Laporan Pengujian dan Keamanan KuliahTrack (Tahap 7 dan 8)
 
 ## 1. Ringkasan sistem
 KuliahTrack adalah sistem manajemen akademik berbasis web (Flask, MySQL/MariaDB, Bootstrap 5)
@@ -13,6 +13,7 @@ Pengujian otomatis memakai pytest pada database MariaDB 10.11 terpisah.
 |---|---|---|
 | Sebelum tahap 7 | 213 | 212 |
 | Sesudah tahap 7 | 239 | 239 |
+| Sesudah tahap 8 | 244 | 244 |
 
 Satu kegagalan awal terjadi karena tes masih mengharapkan 13 tabel, padahal sejak tahap 6
 ada 16 tabel. Tes baru (`tests/test_tahap7.py`) mencakup aturan prioritas dan pengingat,
@@ -33,14 +34,32 @@ catatan pribadi (termasuk akses antar-mahasiswa), dan perbaikan keamanan di bawa
 Juga dirapikan: `blueprints/dosen.py` (tidak terpakai karena tertutup folder `blueprints/dosen/`)
 dihapus, dan fungsi pengaman CSV yang dobel disatukan.
 
-## 4. Keterbatasan yang diketahui
-- Pembatasan percobaan login disimpan di memori: hilang saat server dimulai ulang.
-- Registrasi belum dibatasi lajunya dan memberi tahu bila email sudah terdaftar.
-- Berkas dari CDN (Bootstrap, Chart.js) belum memakai Subresource Integrity.
-- CSP belum membatasi sumber skrip karena masih ada skrip sebaris.
-- Dosen yang menilai bersamaan dengan mahasiswa memperbarui jawaban belum ditangani dengan kunci baris.
-- Tampilan di browser belum diuji secara manual pada tahap ini.
+## 4. Penyelesaian keterbatasan (tahap 8)
 
-## 5. Saran pengembangan
-Pasang SRI, pindahkan skrip sebaris ke berkas terpisah lalu perketat CSP, dan simpan
-pembatasan login di database.
+| Keterbatasan tahap 7 | Status | Penyelesaian |
+|---|---|---|
+| Batas percobaan login hilang saat server dimulai ulang | Selesai | Disimpan di tabel `percobaan` |
+| Registrasi belum dibatasi lajunya | Selesai | Maksimal 10 pengiriman per jam per alamat IP |
+| Registrasi memberi tahu bila email sudah terdaftar | Belum | Lihat bagian 5 |
+| Berkas CDN belum memakai Subresource Integrity | Selesai | Hash SHA-384 pada 4 berkas CDN |
+| CSP belum membatasi sumber skrip | Selesai | Skrip sebaris dipindah ke berkas; `script-src` hanya situs sendiri dan 2 berkas CDN |
+| Penilaian bersamaan dengan pembaruan jawaban | Selesai | Kunci baris; nilai ditolak bila jawaban berubah sejak halaman dibuka |
+| Tampilan belum diuji di browser | Selesai (otomatis) | Chromium pada lebar 1280 px dan 375 px untuk ketiga peran |
+
+Uji tampilan menemukan dua cacat yang juga diperbaiki: ikon menu di HP nyaris tak terlihat pada
+tema gelap, serta susunan formulir Pengumuman dan Materi yang berantakan.
+
+## 5. Keterbatasan yang masih ada
+- Registrasi masih memberi tahu bila email atau NIM sudah terdaftar. Menutupnya memerlukan verifikasi
+  lewat email (server SMTP), yang belum ada. Pembatasan laju hanya memperlambat penebakan.
+- Batas per alamat IP berlaku bersama untuk satu jaringan (misalnya Wi-Fi kampus). Di belakang reverse
+  proxy, alamat IP asli perlu dikonfigurasi (`ProxyFix`).
+- Permintaan yang benar-benar serentak masih bisa sedikit melampaui batas percobaan.
+- CSP belum membatasi sumber gaya (`style-src`).
+- Uji browser memakai salinan berkas CDN dari paket npm versi yang sama, karena CDN tidak dapat diakses
+  dari lingkungan uji. Setelah dipasang, pastikan tampilan dan grafik termuat normal.
+- Belum diuji di HP asli maupun browser selain Chromium.
+
+## 6. Cara memperbarui instalasi lama
+Jalankan `flask --app app upgrade-db` sebelum menjalankan aplikasi. Perintah ini hanya menambah tabel.
+Tanpa tabel `percobaan`, login dan registrasi akan gagal.

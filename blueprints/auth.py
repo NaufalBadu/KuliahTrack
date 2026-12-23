@@ -26,6 +26,13 @@ def register():
         return redirect(dashboard_url())
 
     if request.method == "POST":
+        batas = current_app.extensions["batas_registrasi"]
+        key = f"daftar|{request.remote_addr}"
+        if batas.remaining_lock(key):
+            flash("Terlalu banyak percobaan registrasi dari jaringan ini. Coba lagi nanti.", "danger")
+            return render_template("register.html"), 429
+        batas.register_failure(key)  # setiap pengiriman dihitung, berhasil atau tidak
+
         # Role TIDAK diambil dari form: registrasi publik selalu menghasilkan mahasiswa.
         try:
             with get_db_cursor() as (_, cur):

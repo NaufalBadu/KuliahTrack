@@ -1,5 +1,6 @@
 """Dosen: memberi nilai, mengunduh berkas jawaban, dan rekap nilai (halaman + CSV)."""
 import csv
+import hashlib
 import io
 import re
 from decimal import Decimal
@@ -26,6 +27,12 @@ def parse_nilai(teks):
         return None
     d = Decimal(teks.replace(",", "."))
     return d.quantize(Decimal("0.01")) if 0 <= d <= 100 else None
+
+
+def versi_jawaban(p):
+    """Sidik isi jawaban yang dilihat dosen, untuk mendeteksi perubahan sebelum nilai disimpan."""
+    data = repr((p["isi_jawaban"], p["file_path"], str(p["waktu_kumpul"])))
+    return hashlib.sha256(data.encode("utf-8", "surrogatepass")).hexdigest()
 
 
 def _get_pengumpulan_milik(cur, id_pengumpulan, id_dosen):
@@ -66,8 +73,16 @@ def nilai_form(id_pengumpulan):
         if errors:
             for e in errors:
                 flash(e, "danger")
-            return render_template("dosen/nilai_form.html", p=p, form=form), 400
+            return render_template("dosen/nilai_form.html", p=p, form=form, versi=request.form.get("versi", "")), 400
         with get_db_cursor() as (_, cur):
+            # Kunci baris: mahasiswa tidak bisa mengubah jawaban di antara pemeriksaan dan penyimpanan.
+            cur.execute("SELECT isi_jawaban, file_path, file_asli, waktu_kumpul, status FROM pengumpulan_tugas "
+                        "WHERE id_pengumpulan = %s FOR UPDATE", (id_pengumpulan,))
+            terkini = cur.fetchone()
+            if request.form.get("versi") != versi_jawaban(terkini):
+                flash("Jawaban diperbarui mahasiswa saat Anda menilai. Periksa jawaban terbaru, lalu simpan lagi.", "warning")
+                p.update(terkini)
+                return render_template("dosen/nilai_form.html", p=p, form=form, versi=versi_jawaban(terkini)), 409
             cur.execute(
                 "UPDATE pengumpulan_tugas SET nilai = %s, feedback = %s, dinilai_oleh = %s, dinilai_pada = NOW() "
                 "WHERE id_pengumpulan = %s", (nilai, form["feedback"] or None, dosen["id_dosen"], id_pengumpulan))
@@ -76,7 +91,7 @@ def nilai_form(id_pengumpulan):
                            url_for("mahasiswa.tugas_detail", id_tugas=p["id_tugas"]))
         flash(f"Nilai {p['nama_lengkap']} disimpan ({nilai}).", "success")
         return redirect(url_for("dosen.tugas_detail", id_tugas=p["id_tugas"]))
-    return render_template("dosen/nilai_form.html", p=p, form=form)
+    return render_template("dosen/nilai_form.html", p=p, form=form, versi=versi_jawaban(p))
 
 
 @bp.route("/pengumpulan/<int:id_pengumpulan>/berkas")

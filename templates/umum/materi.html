@@ -7,14 +7,14 @@
 {% if current_user.role == 'dosen' %}
 <div class="kt-card mb-4"><div class="kt-card-body">
   <form method="POST" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label class="kt-label" for="judul">Judul</label>
-    <input class="kt-input mb-3" name="judul" id="judul" maxlength="150" value="{{ form.judul or '' }}" required>
-    <label class="kt-label" for="deskripsi">Deskripsi</label>
-    <textarea class="kt-input mb-3" name="deskripsi" id="deskripsi" rows="3" maxlength="2000">{{ form.deskripsi or '' }}</textarea>
-    <label class="kt-label" for="tautan">Tautan (opsional)</label>
-    <input class="kt-input mb-3" type="url" name="tautan" id="tautan" maxlength="500" value="{{ form.tautan or '' }}">
-    <label class="kt-label" for="berkas">Berkas (maks. 10 MB)</label>
-    <input class="kt-input mb-1" type="file" name="berkas" id="berkas">
+    <label class="kt-label d-block" for="judul">Judul</label>
+    <input class="form-control kt-input mb-3" name="judul" id="judul" maxlength="150" value="{{ form.judul or '' }}" required>
+    <label class="kt-label d-block" for="deskripsi">Deskripsi</label>
+    <textarea class="form-control kt-input mb-3" name="deskripsi" id="deskripsi" rows="3" maxlength="2000">{{ form.deskripsi or '' }}</textarea>
+    <label class="kt-label d-block" for="tautan">Tautan (opsional)</label>
+    <input class="form-control kt-input mb-3" type="url" name="tautan" id="tautan" maxlength="500" value="{{ form.tautan or '' }}">
+    <label class="kt-label d-block" for="berkas">Berkas (maks. 10 MB)</label>
+    <input class="form-control kt-input mb-1" type="file" name="berkas" id="berkas">
     <div class="small mb-3" style="color: var(--kt-text-muted);">{{ ekstensi }}</div>
     <button class="kt-btn-primary" type="submit">Tambah Materi</button>
   </form>

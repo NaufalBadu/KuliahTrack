@@ -122,8 +122,9 @@ def test_nama_tidak_bisa_menyuntik_javascript(app, db):
     c = app.test_client()
     login(c, "admin@kampus.test")
     html = c.get("/admin/pengguna").get_data(as_text=True)
-    konfirmasi = [b for b in html.splitlines() if "return confirm(" in b and "alert" in b]
-    assert konfirmasi and "&#39;" not in konfirmasi[0] and "\\u0027); alert(1)" in konfirmasi[0]
+    # Nama hanya boleh muncul sebagai teks atribut yang di-escape, tidak di dalam JavaScript.
+    assert 'data-confirm="Buat password sementara baru untuk x&#39;); alert(1); (&#39;?' in html
+    assert "onsubmit=" not in html and "return confirm(" not in html
 
 
 def test_ganti_password_menggugurkan_sesi_lain(app, db):

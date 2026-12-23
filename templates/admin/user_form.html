@@ -11,7 +11,7 @@
 
 <div class="kt-card">
   <div class="kt-card-body">
-    <form method="POST" class="row g-3" id="formUser">
+    <form method="POST" class="row g-3" id="formUser" data-role="{{ form.role }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
       <div class="col-md-4">
@@ -66,18 +66,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-  // Tampilkan kolom sesuai role yang dipilih (di halaman ubah, role tetap).
-  (function () {
-    const select = document.getElementById("selectRole");
-    const role = () => (select ? select.value : "{{ form.role }}");
-    function sync() {
-      document.querySelectorAll("[data-role-field]").forEach((el) => {
-        el.classList.toggle("d-none", !el.dataset.roleField.split(" ").includes(role()));
-      });
-    }
-    if (select) select.addEventListener("change", sync);
-    sync();
-  })();
-</script>
+<script src="{{ url_for('static', filename='js/user_form.js') }}"></script>
 {% endblock %}

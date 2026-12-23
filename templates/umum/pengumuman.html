@@ -8,14 +8,14 @@
   <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if current_user.role == 'dosen' %}
     <label class="kt-label" for="id_kelas">Kelas</label>
-    <select class="kt-select mb-3" name="id_kelas" id="id_kelas" required>
+    <select class="form-select kt-input mb-3" name="id_kelas" id="id_kelas" required>
       {% for k in kelas %}<option value="{{ k.id_kelas }}" {% if form.id_kelas == k.id_kelas|string %}selected{% endif %}>{{ k.kode_matkul }} {{ k.kode_kelas }} ({{ k.tahun }} {{ k.semester }})</option>{% endfor %}
     </select>
     {% else %}<p class="small" style="color: var(--kt-text-muted);">Pengumuman admin dikirim ke semua pengguna.</p>{% endif %}
     <label class="kt-label" for="judul">Judul</label>
-    <input class="kt-input mb-3" name="judul" id="judul" maxlength="150" value="{{ form.judul or '' }}" required>
+    <input class="form-control kt-input mb-3" name="judul" id="judul" maxlength="150" value="{{ form.judul or '' }}" required>
     <label class="kt-label" for="isi">Isi</label>
-    <textarea class="kt-input mb-3" name="isi" id="isi" rows="4" maxlength="5000" required>{{ form.isi or '' }}</textarea>
+    <textarea class="form-control kt-input mb-3" name="isi" id="isi" rows="4" maxlength="5000" required>{{ form.isi or '' }}</textarea>
     <button class="kt-btn-primary" type="submit">Terbitkan</button>
   </form>
 </div></div>

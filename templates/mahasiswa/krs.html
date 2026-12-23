@@ -45,7 +45,7 @@
           <td data-label="Jadwal" class="small">{{ k.jadwal }}</td>
           <td data-label="Aksi" class="text-end">
             <form method="POST" action="{{ url_for('mahasiswa.krs_batal', id_kelas=k.id_kelas) }}" class="d-inline m-0"
-                  onsubmit='return confirm({{ ("Batalkan " ~ k.kode_matkul ~ " kelas " ~ k.kode_kelas ~ " dari KRS?")|tojson }});'>
+                  data-confirm="{{ "Batalkan " ~ k.kode_matkul ~ " kelas " ~ k.kode_kelas ~ " dari KRS?" }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="kt-btn-action-delete">Batalkan</button>
             </form>
