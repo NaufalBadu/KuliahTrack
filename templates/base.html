@@ -135,6 +135,9 @@
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" integrity="sha384-zYPBGXwO4633CABX/5Spf6emCKUJCfoOkhOMYyxMsatqQZPnDblmmOewfjsIVWCM" crossorigin="anonymous"></script>
   <script src="{{ url_for('static', filename='js/grafik.js') }}"></script>
+  {% if current_user and current_user.role == 'mahasiswa' %}
+  <script src="{{ url_for('static', filename='js/pengingat.js') }}" data-url="{{ url_for('mahasiswa.pengingat_data') }}" data-user="{{ current_user.id_user }}"></script>
+  {% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -17,6 +17,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 8 | Penyelesaian keterbatasan tahap 7 dan perbaikan tampilan | selesai |
 | 9 | Kerjakan Sekarang, Radar Beban 4 minggu, bobot tugas | selesai |
 | 10 | Cek Tabrakan untuk dosen, Pecah Tugas | selesai |
+| 11 | Pengingat di laptop: notifikasi browser dan ekspor kalender | selesai |
 
 ## Fitur tahap 1
 
@@ -81,6 +82,15 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
   tersebut atau akan mengalami minggu padat, beserta saran tanggal yang lebih ringan (maksimal geser 3 hari).
   Hanya angka gabungan dari tugas dosen yang belum dikumpulkan; catatan pribadi mahasiswa tidak dibaca.
 - **Pecah Tugas** (mahasiswa): maksimal 20 langkah per tugas atau catatan, dengan estimasi jam dan progres.
+
+## Fitur tahap 11: pengingat di laptop
+
+- **Notifikasi browser** (dashboard mahasiswa, tombol Aktifkan Pengingat): H-1, 3 jam sebelum tenggat, dan pada waktu
+  pengingat buatan sendiri. Perlu satu tab KuliahTrack terbuka dan server berjalan. Buka lewat `127.0.0.1` atau
+  `localhost`; lewat alamat IP biasa browser menolak notifikasi.
+- **Tambahkan ke Kalender**: berkas `.ics` berisi tenggat yang belum lewat. Sebagian aplikasi (termasuk Google Calendar)
+  dapat mengabaikan alarm di dalam berkas. Buat kalender terpisah bernama "KuliahTrack", atur notifikasi bawaannya
+  (1 hari dan 3 jam), lalu impor berkas ke kalender itu.
 
 ## Menjalankan di komputer lokal
 

@@ -47,6 +47,20 @@
   </div>
 </div>
 
+<div class="kt-card mb-4">
+  <div class="kt-card-header"><span class="fw-bold"><i class="bi bi-laptop"></i> Pengingat di Laptop</span></div>
+  <div class="kt-card-body">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <button type="button" class="kt-btn-primary d-none" id="btnAktif">Aktifkan Pengingat</button>
+      <button type="button" class="kt-btn-secondary d-none" id="btnCoba">Coba notifikasi</button>
+      <button type="button" class="kt-btn-secondary d-none" id="btnMati">Matikan</button>
+      <a class="kt-btn-secondary text-decoration-none" href="{{ url_for('mahasiswa.pengingat_ics') }}"><i class="bi bi-calendar-plus"></i> Tambahkan ke Kalender</a>
+    </div>
+    <div class="small mt-2" id="statusPengingat" role="status"></div>
+    <div class="small mt-1" style="color: var(--kt-text-muted);">Notifikasi muncul H-1, 3 jam sebelum tenggat, dan pada waktu pengingatmu. Kalender dipakai saat KuliahTrack ditutup; unduh ulang bila ada tugas baru atau tenggat berubah.</div>
+  </div>
+</div>
+
 <div class="row g-3 mb-4">
   {{ stat_card('Kelas Diikuti', stat.kelas, 'Semester berjalan', 'bi-people', 'rgba(79, 70, 229, 0.16)', '#818cf8') }}
   {{ stat_card('Total SKS', stat.sks, 'Dari KRS semester ini', 'bi-journal-check', 'rgba(14, 165, 233, 0.16)', '#38bdf8') }}
