@@ -78,10 +78,12 @@ def tugas_detail(id_tugas):
         cur.execute("SELECT prioritas, waktu_pengingat FROM prioritas_tugas_mahasiswa WHERE id_tugas = %s AND id_mahasiswa = %s",
                     (id_tugas, mhs["id_mahasiswa"]))
         pp = cur.fetchone()
+        from .langkah import ambil_langkah  # impor di sini: langkah.py memakai _get_tugas dari modul ini
+        langkah = ambil_langkah(cur, mhs["id_mahasiswa"], "tugas", id_tugas)
     sekarang = datetime.now()
     t["label"], t["badge"], t["kunci"] = label_status(t, sekarang)
     return render_template("mahasiswa/tugas_detail.html", t=t, nama_lampiran=nama_tampil(t["lampiran"]),
-                           ekstensi=daftar_ekstensi(), terkunci=t["nilai"] is not None, form={}, pp=pp,
+                           ekstensi=daftar_ekstensi(), terkunci=t["nilai"] is not None, form={}, pp=pp, langkah=langkah,
                            otomatis=prioritas_otomatis(t["kepentingan"], t["tenggat_waktu"], sekarang), prioritas_list=PRIORITAS)
 
 
