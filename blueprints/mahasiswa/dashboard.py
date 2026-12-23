@@ -3,7 +3,7 @@ from datetime import datetime
 from flask import render_template
 
 from db import get_db_cursor
-from eisenhower import ambil_item, ambil_pengingat
+from eisenhower import ambil_item, ambil_pengingat, kerjakan_sekarang, radar_beban
 from scheduling import get_student_sessions
 from security import role_required
 from utils import hari_ini
@@ -35,7 +35,8 @@ def dashboard():
                         ON p.id_tugas = t.id_tugas AND p.id_mahasiswa = pk.id_mahasiswa
                  WHERE pk.id_mahasiswa = %s AND p.id_pengumpulan IS NULL
                    AND t.tenggat_waktu >= NOW()) AS belum_dikumpul,
-              (SELECT ROUND(AVG(p.nilai), 1) FROM pengumpulan_tugas p
+              (SELECT ROUND(SUM(p.nilai * t.bobot) / SUM(t.bobot), 1) FROM pengumpulan_tugas p
+                 JOIN tugas t ON t.id_tugas = p.id_tugas
                  WHERE p.id_mahasiswa = %s AND p.nilai IS NOT NULL) AS rata_nilai
             """,
             (id_tahun, mhs["id_mahasiswa"], id_tahun, mhs["id_mahasiswa"], mhs["id_mahasiswa"], mhs["id_mahasiswa"]),
@@ -43,7 +44,8 @@ def dashboard():
         stat = cur.fetchone()
         hari = hari_ini()
         sesi_hari_ini, tugas_dekat = [], []
-        pengingat = ambil_pengingat(ambil_item(cur, mhs["id_mahasiswa"], id_tahun))
+        items = ambil_item(cur, mhs["id_mahasiswa"], id_tahun)
+        pengingat = ambil_pengingat(items)
         if tahun:
             sesi_hari_ini = [s for s in get_student_sessions(cur, mhs["id_mahasiswa"], id_tahun) if s["hari"] == hari]
             cur.execute(
@@ -61,7 +63,7 @@ def dashboard():
     with get_db_cursor() as (_, cur):
         cur.execute(
             """
-            SELECT mk.kode_matkul, ROUND(AVG(p.nilai), 2) AS rata
+            SELECT mk.kode_matkul, ROUND(SUM(p.nilai * t.bobot) / SUM(t.bobot), 2) AS rata
             FROM pengumpulan_tugas p JOIN tugas t ON t.id_tugas = p.id_tugas
             JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul
             WHERE p.id_mahasiswa = %s AND p.nilai IS NOT NULL
@@ -69,4 +71,5 @@ def dashboard():
             """, (mhs["id_mahasiswa"],))
         data_grafik = [[r["kode_matkul"], float(r["rata"])] for r in cur.fetchall()]
     return render_template("mahasiswa/dashboard.html", data_grafik=data_grafik, stat=stat, tahun=tahun, hari=hari,
-                           sesi_hari_ini=sesi_hari_ini, tugas_dekat=tugas_dekat, pengingat=pengingat)
+                           sesi_hari_ini=sesi_hari_ini, tugas_dekat=tugas_dekat, pengingat=pengingat,
+                           sekarang_kerjakan=kerjakan_sekarang(items), radar=radar_beban(items))

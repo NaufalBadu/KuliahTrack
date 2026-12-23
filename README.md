@@ -15,6 +15,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 6 | Notifikasi, pengumuman, materi, grafik, ekspor | selesai |
 | 7 | Tes tambahan, perbaikan keamanan, laporan ([LAPORAN.md](LAPORAN.md)) | selesai |
 | 8 | Penyelesaian keterbatasan tahap 7 dan perbaikan tampilan | selesai |
+| 9 | Kerjakan Sekarang, Radar Beban 4 minggu, bobot tugas | selesai |
 
 ## Fitur tahap 1
 
@@ -65,6 +66,13 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 - **Catatan tugas pribadi**: tambah, ubah, hapus, ubah status, dan prioritas. Hanya terlihat oleh pemiliknya.
 - Kartu **Pengingat** di dashboard dan lencana jumlah pengingat di menu Prioritas.
 - Modul tahap 5 diuji di `tests/test_tahap7.py`.
+
+## Fitur tahap 9
+
+- **Kerjakan Sekarang**: satu tugas yang disarankan beserta alasannya. Urutannya: kuadran (mendesak didahulukan),
+  yang masih bisa tepat waktu, tenggat terdekat, lalu bobot terbesar.
+- **Radar Beban 4 Minggu**: jumlah tugas belum selesai per minggu; 3 atau lebih ditandai padat.
+- **Bobot tugas** (1-100, bawaan 1): rata-rata nilai dihitung berbobot dari tugas yang sudah dinilai.
 
 ## Menjalankan di komputer lokal
 
@@ -135,4 +143,4 @@ tests/              # tes otomatis pytest
 ## Upgrade database lama
 
 Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel).
-Wajib dijalankan setelah mengambil tahap 8.
+Wajib dijalankan setelah mengambil tahap 8 atau 9.

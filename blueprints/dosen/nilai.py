@@ -107,16 +107,16 @@ def _data_rekap(cur, id_kelas):
         "SELECT pk.id_mahasiswa, m.nim, u.nama_lengkap FROM peserta_kelas pk JOIN mahasiswa m ON m.id_mahasiswa = pk.id_mahasiswa "
         "JOIN users u ON u.id_user = m.id_user WHERE pk.id_kelas = %s AND pk.status = 'aktif' ORDER BY u.nama_lengkap", (id_kelas,))
     peserta = cur.fetchall()
-    cur.execute("SELECT id_tugas, judul FROM tugas WHERE id_kelas = %s ORDER BY tenggat_waktu, id_tugas", (id_kelas,))
+    cur.execute("SELECT id_tugas, judul, bobot FROM tugas WHERE id_kelas = %s ORDER BY tenggat_waktu, id_tugas", (id_kelas,))
     tugas = cur.fetchall()
     cur.execute(
         "SELECT p.id_tugas, p.id_mahasiswa, p.nilai, p.status FROM pengumpulan_tugas p JOIN tugas t ON t.id_tugas = p.id_tugas "
         "WHERE t.id_kelas = %s", (id_kelas,))
     peta = {(r["id_tugas"], r["id_mahasiswa"]): r for r in cur.fetchall()}
     for m in peserta:
-        nilai = [peta[(t["id_tugas"], m["id_mahasiswa"])]["nilai"] for t in tugas
-                 if (t["id_tugas"], m["id_mahasiswa"]) in peta and peta[(t["id_tugas"], m["id_mahasiswa"])]["nilai"] is not None]
-        m["rata_rata"] = (sum(nilai) / len(nilai)).quantize(Decimal("0.01")) if nilai else None
+        dinilai = [(peta[k]["nilai"], t["bobot"]) for t in tugas
+                   if (k := (t["id_tugas"], m["id_mahasiswa"])) in peta and peta[k]["nilai"] is not None]
+        m["rata_rata"] = (sum(n * w for n, w in dinilai) / sum(w for _, w in dinilai)).quantize(Decimal("0.01")) if dinilai else None
         m["sel"] = [peta.get((t["id_tugas"], m["id_mahasiswa"])) for t in tugas]
     return peserta, tugas
 

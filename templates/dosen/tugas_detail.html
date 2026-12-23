@@ -7,7 +7,7 @@
   <div>
     <a href="{{ url_for('dosen.kelas_detail', id_kelas=tugas.id_kelas) }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> {{ tugas.kode_matkul }} Kelas {{ tugas.kode_kelas }}</a>
     <h1 class="kt-page-title mt-1">{{ tugas.judul }}</h1>
-    <p class="kt-page-subtitle">Tenggat: <strong>{{ tugas.tenggat_waktu|waktu }}</strong> &middot; <span class="kt-pill-badge">{{ tugas.kepentingan }}</span></p>
+    <p class="kt-page-subtitle">Tenggat: <strong>{{ tugas.tenggat_waktu|waktu }}</strong> &middot; <span class="kt-pill-badge">{{ tugas.kepentingan }}</span> &middot; Bobot {{ tugas.bobot }}</p>
   </div>
   <div class="d-flex gap-2">
     <a href="{{ url_for('dosen.tugas_edit', id_tugas=tugas.id_tugas) }}" class="kt-btn-secondary text-decoration-none">Ubah</a>

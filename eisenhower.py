@@ -25,6 +25,11 @@ KUADRAN = {
 BATAS_MENDESAK = timedelta(hours=72)
 BATAS_PENGINGAT = timedelta(days=3)
 MAKS_PENGINGAT = 8
+# Urutan pengerjaan: yang mendesak didahulukan karena tidak bisa ditunda.
+URUTAN_KERJA = {"Mendesak dan Penting": 0, "Mendesak": 1, "Penting": 2, "Tidak Mendesak": 3}
+JUMLAH_MINGGU = 4
+BATAS_PADAT = 3  # jumlah tugas dalam seminggu yang dianggap padat
+BULAN = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 
 
 def prioritas_otomatis(kepentingan, tenggat, sekarang):
@@ -44,7 +49,7 @@ def ambil_item(cur, id_mahasiswa, id_tahun, sekarang=None):
     if id_tahun:
         cur.execute(
             """
-            SELECT t.id_tugas, t.judul, t.tenggat_waktu, t.kepentingan, mk.kode_matkul, k.kode_kelas,
+            SELECT t.id_tugas, t.judul, t.tenggat_waktu, t.kepentingan, t.bobot, mk.kode_matkul, k.kode_kelas,
                    pp.prioritas AS prioritas_pribadi, pp.waktu_pengingat
             FROM tugas t
             JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas AND k.id_tahun = %s
@@ -59,7 +64,7 @@ def ambil_item(cur, id_mahasiswa, id_tahun, sekarang=None):
             items.append({
                 "tipe": "dosen", "id": r["id_tugas"], "judul": r["judul"], "tenggat": r["tenggat_waktu"],
                 "matkul": f"{r['kode_matkul']} {r['kode_kelas']}", "prioritas": r["prioritas_pribadi"] or otomatis,
-                "otomatis": r["prioritas_pribadi"] is None, "pengingat": r["waktu_pengingat"], "status": None,
+                "otomatis": r["prioritas_pribadi"] is None, "bobot": r["bobot"], "pengingat": r["waktu_pengingat"], "status": None,
                 "url": url_for("mahasiswa.tugas_detail", id_tugas=r["id_tugas"]),
             })
     cur.execute(
@@ -74,7 +79,7 @@ def ambil_item(cur, id_mahasiswa, id_tahun, sekarang=None):
     for r in cur.fetchall():
         items.append({
             "tipe": "pribadi", "id": r["id_tugas_pribadi"], "judul": r["judul_tugas"], "tenggat": r["tenggat_waktu"],
-            "matkul": r["kode_matkul"], "prioritas": r["tingkat_prioritas"], "otomatis": False,
+            "matkul": r["kode_matkul"], "prioritas": r["tingkat_prioritas"], "otomatis": False, "bobot": None,
             "pengingat": r["waktu_pengingat"], "status": r["status_pengerjaan"],
             "url": url_for("mahasiswa.pribadi_edit", id_pribadi=r["id_tugas_pribadi"]),
         })
@@ -111,3 +116,40 @@ def ambil_pengingat(items, sekarang=None, batas=MAKS_PENGINGAT):
         if (it["pengingat"] and it["pengingat"] <= sekarang) or it["tenggat"] <= sekarang + BATAS_PENGINGAT:
             hasil.append({**it, "alasan": _alasan(it, sekarang)})
     return hasil[:batas]
+
+
+def kerjakan_sekarang(items, sekarang=None):
+    """Satu item yang paling perlu dikerjakan beserta alasannya, atau None.
+    Urutan: kuadran, lalu yang masih bisa tepat waktu, tenggat terdekat, dan bobot terbesar."""
+    sekarang = sekarang or datetime.now()
+    if not items:
+        return None
+    it = min(items, key=lambda i: (URUTAN_KERJA[i["prioritas"]], i["tenggat"] < sekarang, i["tenggat"], -(i["bobot"] or 0)))
+    sisa = it["tenggat"] - sekarang
+    if sisa.total_seconds() < 0:
+        waktu = "sudah lewat tenggat"
+    elif sisa.days >= 1:
+        waktu = f"tenggat {sisa.days} hari lagi"
+    else:
+        waktu = f"tenggat {max(1, sisa.seconds // 3600)} jam lagi"
+    alasan = [it["prioritas"], waktu]
+    if it["bobot"] and it["bobot"] > 1:
+        alasan.append(f"bobot {it['bobot']}")
+    return {**it, "alasan": " · ".join(alasan)}
+
+
+def radar_beban(items, sekarang=None):
+    """Beban per minggu (Senin-Minggu) mulai minggu ini. Item yang sudah lewat tenggat tidak dihitung."""
+    sekarang = sekarang or datetime.now()
+    senin = sekarang.date() - timedelta(days=sekarang.weekday())
+    minggu = []
+    for n in range(JUMLAH_MINGGU):
+        awal = senin + timedelta(weeks=n)
+        akhir = awal + timedelta(days=6)
+        isi = [i for i in items if i["tenggat"] >= sekarang and awal <= i["tenggat"].date() <= akhir]
+        minggu.append({
+            "label": "Minggu ini" if n == 0 else "Minggu depan" if n == 1 else f"{n} minggu lagi",
+            "rentang": f"{awal.day} {BULAN[awal.month - 1]} - {akhir.day} {BULAN[akhir.month - 1]}",
+            "items": isi, "jumlah": len(isi), "padat": len(isi) >= BATAS_PADAT,
+        })
+    return minggu

@@ -278,11 +278,11 @@ def ekspor_nilai():
     with get_db_cursor() as (_, cur):
         mhs = get_mahasiswa(cur)
         cur.execute(
-            "SELECT mk.kode_matkul, mk.nama_matkul, t.judul, p.nilai, p.feedback FROM pengumpulan_tugas p "
+            "SELECT mk.kode_matkul, mk.nama_matkul, t.judul, t.bobot, p.nilai, p.feedback FROM pengumpulan_tugas p "
             "JOIN tugas t ON t.id_tugas = p.id_tugas JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas "
             "JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul "
             "WHERE p.id_mahasiswa = %s AND p.nilai IS NOT NULL ORDER BY mk.kode_matkul, t.tenggat_waktu",
             (mhs["id_mahasiswa"],))
         rows = cur.fetchall()
-    return respons_csv(f"nilai-{mhs['nim']}", ["Kode", "Mata Kuliah", "Tugas", "Nilai", "Feedback"],
+    return respons_csv(f"nilai-{mhs['nim']}", ["Kode", "Mata Kuliah", "Tugas", "Bobot", "Nilai", "Feedback"],
                        [list(r.values()) for r in rows])

@@ -17,7 +17,7 @@
   {% if peserta and tugas %}
   <div class="table-responsive">
     <table class="kt-table">
-      <thead><tr><th>NIM</th><th>Nama</th>{% for t in tugas %}<th>{{ t.judul }}</th>{% endfor %}<th>Rata-rata</th></tr></thead>
+      <thead><tr><th>NIM</th><th>Nama</th>{% for t in tugas %}<th>{{ t.judul }} <span class="small">(bobot {{ t.bobot }})</span></th>{% endfor %}<th>Rata-rata berbobot</th></tr></thead>
       <tbody>
         {% for m in peserta %}
         <tr>

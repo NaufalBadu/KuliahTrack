@@ -30,7 +30,7 @@ def get_kelas_milik(cur, id_kelas, id_dosen):
 def get_tugas_milik(cur, id_tugas, id_dosen):
     cur.execute(
         """
-        SELECT t.id_tugas, t.id_kelas, t.judul, t.deskripsi, t.tenggat_waktu, t.kepentingan, t.lampiran, t.created_at,
+        SELECT t.id_tugas, t.id_kelas, t.judul, t.deskripsi, t.tenggat_waktu, t.kepentingan, t.bobot, t.lampiran, t.created_at,
                k.kode_kelas, mk.kode_matkul, mk.nama_matkul
         FROM tugas t
         JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas
