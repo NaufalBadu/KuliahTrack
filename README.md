@@ -14,6 +14,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 5 | Matriks Eisenhower, prioritas pribadi, catatan pribadi, dan pengingat | selesai |
 | 6 | Notifikasi, pengumuman, materi, grafik, ekspor | selesai |
 | 7 | Tes tambahan, perbaikan keamanan, laporan ([LAPORAN.md](LAPORAN.md)) | selesai |
+| 8 | Penyelesaian keterbatasan tahap 7 dan perbaikan tampilan | selesai |
 
 ## Fitur tahap 1
 
@@ -131,6 +132,7 @@ tests/              # tes otomatis pytest
 - Aktifkan `FLASK_COOKIE_SECURE=True` bila memakai HTTPS dan jangan menjalankan dengan `FLASK_DEBUG=True`.
 - Jangan pernah meng-commit berkas `.env`.
 
-## Upgrade ke tahap 6
+## Upgrade database lama
 
 Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel).
+Wajib dijalankan setelah mengambil tahap 8.

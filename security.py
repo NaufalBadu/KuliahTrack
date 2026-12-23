@@ -4,7 +4,6 @@ import hashlib
 import logging
 import re
 import secrets
-import threading
 import time
 from functools import wraps
 from urllib.parse import urlsplit
@@ -134,43 +133,39 @@ def role_required(*roles):
 
 
 # -------------------------------------------------- batas percobaan login
-class LoginThrottle:
-    """Kunci sementara setelah beberapa kali gagal login (disimpan di memori proses)."""
+class Pembatas:
+    """Kunci sementara setelah beberapa percobaan. Disimpan di tabel `percobaan`,
+    sehingga tetap berlaku setelah server dimulai ulang."""
 
     def __init__(self, max_attempts=5, window=900, lock_seconds=900):
         self.max_attempts = max_attempts
         self.window = window
         self.lock_seconds = lock_seconds
-        self._fails = {}
-        self._locked = {}
-        self._mutex = threading.Lock()
+
+    @staticmethod
+    def _hash(key):
+        return hashlib.sha256(key.encode("utf-8", "surrogatepass")).hexdigest()
 
     def remaining_lock(self, key):
         """Sisa detik terkunci (0 bila tidak terkunci)."""
-        with self._mutex:
-            until = self._locked.get(key)
-            if not until:
-                return 0
-            left = until - time.monotonic()
-            if left <= 0:
-                self._locked.pop(key, None)
-                self._fails.pop(key, None)
-                return 0
-            return int(left) + 1
+        with get_db_cursor() as (_, cur):
+            cur.execute("SELECT waktu FROM percobaan WHERE kunci = %s ORDER BY waktu DESC LIMIT %s",
+                        (self._hash(key), self.max_attempts))
+            waktu = [r["waktu"] for r in cur.fetchall()]
+        if len(waktu) < self.max_attempts or waktu[0] - waktu[-1] >= self.window:
+            return 0
+        left = waktu[0] + self.lock_seconds - time.time()
+        return int(left) + 1 if left > 0 else 0
 
     def register_failure(self, key):
-        now = time.monotonic()
-        with self._mutex:
-            recent = [t for t in self._fails.get(key, []) if now - t < self.window]
-            recent.append(now)
-            self._fails[key] = recent
-            if len(recent) >= self.max_attempts:
-                self._locked[key] = now + self.lock_seconds
+        now = time.time()
+        with get_db_cursor() as (_, cur):
+            cur.execute("DELETE FROM percobaan WHERE waktu < %s", (now - 86400,))
+            cur.execute("INSERT INTO percobaan (kunci, waktu) VALUES (%s, %s)", (self._hash(key), now))
 
     def reset(self, key):
-        with self._mutex:
-            self._fails.pop(key, None)
-            self._locked.pop(key, None)
+        with get_db_cursor() as (_, cur):
+            cur.execute("DELETE FROM percobaan WHERE kunci = %s", (self._hash(key),))
 
 
 # ------------------------------------------------------------ audit log
@@ -190,7 +185,9 @@ def audit(aksi, objek=None, id_objek=None, ringkasan=None, user_id=None):
 
 
 def init_security(app):
-    app.extensions["login_throttle"] = LoginThrottle()
+    app.extensions["login_throttle"] = Pembatas()
+    # Registrasi dibatasi per alamat IP. Cukup longgar untuk jaringan kampus bersama.
+    app.extensions["batas_registrasi"] = Pembatas(max_attempts=10, window=3600, lock_seconds=3600)
     app.before_request(verify_csrf)
     app.before_request(load_current_user)
 

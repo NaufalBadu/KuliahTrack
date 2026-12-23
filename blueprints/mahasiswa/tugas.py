@@ -103,6 +103,13 @@ def tugas_kumpul(id_tugas):
                 baru, asli = save_upload(request.files["berkas"], "jawaban")
             except UploadError as err:
                 galat = str(err)
+        if not galat and t["id_pengumpulan"]:
+            # Kunci baris dan baca ulang: nilai bisa saja baru disimpan dosen.
+            cur.execute("SELECT nilai, file_path, file_asli FROM pengumpulan_tugas WHERE id_pengumpulan = %s FOR UPDATE",
+                        (t["id_pengumpulan"],))
+            t.update(cur.fetchone())
+            if t["nilai"] is not None:
+                galat = "Tugas sudah dinilai sehingga jawaban tidak dapat diubah."
         if not galat and not isi and not baru and not t["file_path"]:
             galat = "Isi jawaban teks atau unggah berkas terlebih dahulu."
         if not galat:

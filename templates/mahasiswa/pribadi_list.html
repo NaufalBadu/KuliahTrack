@@ -32,7 +32,7 @@
           <td data-label="Status">
             <form method="POST" action="{{ url_for('mahasiswa.pribadi_status', id_pribadi=p.id_tugas_pribadi) }}" class="m-0">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <select name="status_pengerjaan" class="form-select form-select-sm kt-input" onchange="this.form.submit()" aria-label="Status">
+              <select name="status_pengerjaan" class="form-select form-select-sm kt-input" data-autosubmit aria-label="Status">
                 {% for s in status_list %}<option value="{{ s }}" {% if p.status_pengerjaan == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
               </select>
             </form>

@@ -766,3 +766,6 @@ body {
   background-color: var(--kt-primary-soft);
   color: var(--kt-primary-text);
 }
+
+/* Ikon menu (HP) bawaan Bootstrap berwarna gelap, sehingga tak terlihat pada tema gelap. */
+[data-theme="dark"] .navbar-toggler-icon { filter: invert(1) grayscale(1); }

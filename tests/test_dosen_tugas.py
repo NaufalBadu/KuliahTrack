@@ -1,4 +1,5 @@
 import io
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -42,6 +43,10 @@ def mk_tugas(db, kelas, id_dosen, judul="Tugas 1", jam=48, lampiran=None):
 
 
 def dpost(c, path, data=None, token_path="/dosen/", **kw):
+    if "/pengumpulan/" in path and path.endswith("/nilai"):  # sertakan versi jawaban seperti form asli
+        m = re.search(r'name="versi" value="([0-9a-f]+)"', c.get(path).get_data(as_text=True))
+        if m:
+            data = {"versi": m.group(1), **(data or {})}
     return post(c, path, data, token_path=token_path, **kw)
 
 

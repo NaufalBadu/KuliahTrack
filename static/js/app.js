@@ -51,6 +51,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Konfirmasi dan kirim otomatis tanpa skrip sebaris (dibutuhkan oleh CSP).
+  document.querySelectorAll("form[data-confirm]").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      if (!window.confirm(form.dataset.confirm)) e.preventDefault();
+    });
+  });
+  document.querySelectorAll("[data-autosubmit]").forEach((el) => {
+    el.addEventListener("change", () => el.form.submit());
+  });
+
   // 3. Custom Delete Confirmation Modal [Frontend #5]
   const deleteModalEl = document.getElementById("confirmDeleteModal");
   if (deleteModalEl && window.bootstrap) {

@@ -62,7 +62,7 @@
                 <button type="submit" class="kt-btn-action-edit">{{ 'Nonaktifkan' if u.status == 'aktif' else 'Aktifkan' }}</button>
               </form>
               <form method="POST" action="{{ url_for('admin.user_reset', id_user=u.id_user) }}" class="d-inline m-0"
-                    onsubmit='return confirm({{ ("Buat password sementara baru untuk " ~ u.nama_lengkap ~ "? Password lama tidak berlaku lagi.")|tojson }});'>
+                    data-confirm="{{ "Buat password sementara baru untuk " ~ u.nama_lengkap ~ "? Password lama tidak berlaku lagi." }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="kt-btn-action-edit">Reset Password</button>
               </form>

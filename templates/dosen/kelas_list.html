@@ -11,7 +11,7 @@
 <form method="GET" class="kt-card kt-card-body mb-3 row g-2 align-items-end">
   <div class="col-md-9">
     <label class="kt-label">Tahun Akademik</label>
-    <select name="tahun" class="form-select kt-input" onchange="this.form.submit()">
+    <select name="tahun" class="form-select kt-input" data-autosubmit>
       <option value="semua" {% if tahun == 'semua' %}selected{% endif %}>Semua</option>
       {% for t in semua_tahun %}<option value="{{ t.id_tahun }}" {% if tahun == t.id_tahun|string %}selected{% endif %}>{{ t.nama }} {{ t.semester }}{% if t.is_aktif %} (aktif){% endif %}</option>{% endfor %}
     </select>

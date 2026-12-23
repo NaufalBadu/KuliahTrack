@@ -23,6 +23,7 @@
   <div class="kt-card-body">
     <form method="POST" class="row g-3">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="versi" value="{{ versi }}">
       <div class="col-md-3">
         <label class="kt-label">Nilai (0-100)</label>
         <input type="text" name="nilai" class="form-control kt-input" value="{{ form.nilai }}" inputmode="decimal" placeholder="85" required>

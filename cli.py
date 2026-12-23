@@ -44,14 +44,16 @@ def register_cli(app):
 
     @app.cli.command("upgrade-db")
     def upgrade_db():
-        """Menambah tabel baru (tahap 6) tanpa menghapus data."""
+        """Menambah tabel baru tanpa menghapus data."""
         conn = get_db_connection()
         try:
-            jalankan_sql(conn.cursor(), MIGRATIONS / "002_tahap6.sql")
+            cur = conn.cursor()
+            for berkas in sorted(MIGRATIONS.glob("*.sql"))[1:]:  # 001 menghapus data, dilewati
+                jalankan_sql(cur, berkas)
             conn.commit()
         finally:
             conn.close()
-        click.echo("Selesai: tabel tahap 6 siap.")
+        click.echo("Selesai: tabel terbaru siap.")
 
     @app.cli.command("create-admin")
     @click.option("--nama", prompt="Nama lengkap")
