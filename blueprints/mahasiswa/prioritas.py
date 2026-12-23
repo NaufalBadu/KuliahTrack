@@ -12,6 +12,7 @@ from utils import clean, parse_datetime, parse_int
 
 from . import bp
 from .common import get_mahasiswa, get_tahun_aktif
+from .langkah import ambil_langkah
 from .tugas import _get_tugas
 
 
@@ -180,6 +181,7 @@ def pribadi_edit(id_pribadi):
     with get_db_cursor() as (_, cur):
         mhs, tahun = get_mahasiswa(cur), get_tahun_aktif(cur)
         p = _get_pribadi(cur, id_pribadi, mhs["id_mahasiswa"])
+        langkah = ambil_langkah(cur, mhs["id_mahasiswa"], "pribadi", id_pribadi)
         kelas = _kelas_saya(cur, mhs["id_mahasiswa"], tahun["id_tahun"] if tahun else None)
     form = {
         "judul_tugas": p["judul_tugas"], "deskripsi": p["deskripsi"] or "",
@@ -204,9 +206,9 @@ def pribadi_edit(id_pribadi):
             return redirect(url_for("mahasiswa.pribadi_list"))
         for e in errors:
             flash(e, "danger")
-        return render_template("mahasiswa/pribadi_form.html", form=form, mode="ubah", pribadi=p, kelas=kelas,
+        return render_template("mahasiswa/pribadi_form.html", form=form, mode="ubah", pribadi=p, kelas=kelas, langkah=langkah,
                                status_list=STATUS_PRIBADI, prioritas_list=PRIORITAS), 400
-    return render_template("mahasiswa/pribadi_form.html", form=form, mode="ubah", pribadi=p, kelas=kelas,
+    return render_template("mahasiswa/pribadi_form.html", form=form, mode="ubah", pribadi=p, kelas=kelas, langkah=langkah,
                            status_list=STATUS_PRIBADI, prioritas_list=PRIORITAS)
 
 

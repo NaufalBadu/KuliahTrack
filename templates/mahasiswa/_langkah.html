@@ -1,0 +1,34 @@
+<div class="kt-card mb-4" id="langkah">
+  <div class="kt-card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold"><i class="bi bi-list-check"></i> Pecah Tugas</span>
+    {% if langkah.daftar %}<span class="small" style="color: var(--kt-text-muted);">{{ langkah.selesai }}/{{ langkah.daftar|length }} selesai &middot; sisa {{ '%g'|format(langkah.sisa_jam|float) }} jam</span>{% endif %}
+  </div>
+  <div class="kt-card-body">
+    {% if langkah.daftar %}
+    <div class="progress mb-3" role="progressbar" aria-label="Progres langkah" aria-valuenow="{{ langkah.persen }}" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
+      <div class="progress-bar" style="width: {{ langkah.persen }}%;"></div>
+    </div>
+    {% for l in langkah.daftar %}
+    <div class="d-flex align-items-center gap-2 p-2 mb-2 rounded-3" style="background: var(--kt-primary-soft);">
+      <form method="POST" action="{{ url_for('mahasiswa.langkah_centang', id_langkah=l.id_langkah) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm p-0 fs-5" style="color: var(--kt-primary-text);" aria-label="{{ 'Tandai belum selesai' if l.selesai else 'Tandai selesai' }}: {{ l.judul }}"><i class="bi {{ 'bi-check-square-fill' if l.selesai else 'bi-square' }}"></i></button>
+      </form>
+      <span class="flex-grow-1 text-break {{ 'text-decoration-line-through opacity-50' if l.selesai }}">{{ l.judul }}</span>
+      <span class="small text-nowrap" style="color: var(--kt-text-muted);">{{ '%g'|format(l.estimasi_jam|float) }} jam</span>
+      <form method="POST" action="{{ url_for('mahasiswa.langkah_hapus', id_langkah=l.id_langkah) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm p-0" style="color: var(--kt-text-muted);" aria-label="Hapus langkah: {{ l.judul }}"><i class="bi bi-trash"></i></button>
+      </form>
+    </div>
+    {% endfor %}
+    {% endif %}
+    <form method="POST" action="{{ url_for('mahasiswa.langkah_tambah', jenis=langkah.jenis, id_induk=langkah.id) }}" class="row g-2 mt-1">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-12 col-md-7"><input type="text" name="judul" class="form-control kt-input" placeholder="Langkah kecil, mis. Cari referensi" maxlength="150" required aria-label="Nama langkah"></div>
+      <div class="col-6 col-md-3"><input type="number" name="estimasi_jam" class="form-control kt-input" value="1" min="0.5" max="100" step="0.5" required aria-label="Estimasi jam"></div>
+      <div class="col-6 col-md-2"><button type="submit" class="kt-btn-primary w-100">Tambah</button></div>
+    </form>
+    <div class="small mt-2" style="color: var(--kt-text-muted);">Hanya terlihat olehmu. Angka di kolom kedua adalah perkiraan jam pengerjaan.</div>
+  </div>
+</div>

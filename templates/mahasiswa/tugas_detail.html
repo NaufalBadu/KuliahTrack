@@ -50,6 +50,8 @@
 </div>
 {% endif %}
 
+{% include "mahasiswa/_langkah.html" %}
+
 <div class="kt-card">
   <div class="kt-card-header"><span class="fw-bold">Jawaban Saya</span>
     {% if t.id_pengumpulan %}<span class="small ms-2" style="color: var(--kt-text-muted);">terakhir dikumpulkan {{ t.waktu_kumpul|waktu }}</span>{% endif %}

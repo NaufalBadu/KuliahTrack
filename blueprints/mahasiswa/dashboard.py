@@ -10,6 +10,7 @@ from utils import hari_ini
 
 from . import bp
 from .common import get_mahasiswa, get_tahun_aktif
+from .langkah import ambil_langkah
 
 
 @bp.route("/")
@@ -46,6 +47,11 @@ def dashboard():
         sesi_hari_ini, tugas_dekat = [], []
         items = ambil_item(cur, mhs["id_mahasiswa"], id_tahun)
         pengingat = ambil_pengingat(items)
+        saran = kerjakan_sekarang(items)
+        if saran:
+            jenis = "tugas" if saran["tipe"] == "dosen" else "pribadi"
+            daftar = ambil_langkah(cur, mhs["id_mahasiswa"], jenis, saran["id"])["daftar"]
+            saran["langkah"] = next((l for l in daftar if not l["selesai"]), None)
         if tahun:
             sesi_hari_ini = [s for s in get_student_sessions(cur, mhs["id_mahasiswa"], id_tahun) if s["hari"] == hari]
             cur.execute(
@@ -72,4 +78,4 @@ def dashboard():
         data_grafik = [[r["kode_matkul"], float(r["rata"])] for r in cur.fetchall()]
     return render_template("mahasiswa/dashboard.html", data_grafik=data_grafik, stat=stat, tahun=tahun, hari=hari,
                            sesi_hari_ini=sesi_hari_ini, tugas_dekat=tugas_dekat, pengingat=pengingat,
-                           sekarang_kerjakan=kerjakan_sekarang(items), radar=radar_beban(items))
+                           sekarang_kerjakan=saran, radar=radar_beban(items))

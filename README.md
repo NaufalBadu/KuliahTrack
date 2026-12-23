@@ -16,6 +16,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 7 | Tes tambahan, perbaikan keamanan, laporan ([LAPORAN.md](LAPORAN.md)) | selesai |
 | 8 | Penyelesaian keterbatasan tahap 7 dan perbaikan tampilan | selesai |
 | 9 | Kerjakan Sekarang, Radar Beban 4 minggu, bobot tugas | selesai |
+| 10 | Cek Tabrakan untuk dosen, Pecah Tugas | selesai |
 
 ## Fitur tahap 1
 
@@ -73,6 +74,13 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
   yang masih bisa tepat waktu, tenggat terdekat, lalu bobot terbesar.
 - **Radar Beban 4 Minggu**: jumlah tugas belum selesai per minggu; 3 atau lebih ditandai padat.
 - **Bobot tugas** (1-100, bawaan 1): rata-rata nilai dihitung berbobot dari tugas yang sudah dinilai.
+
+## Fitur tahap 10
+
+- **Cek Tabrakan** (dosen): saat memilih tenggat, muncul jumlah mahasiswa kelas itu yang sudah punya tugas lain di hari
+  tersebut atau akan mengalami minggu padat, beserta saran tanggal yang lebih ringan (maksimal geser 3 hari).
+  Hanya angka gabungan dari tugas dosen yang belum dikumpulkan; catatan pribadi mahasiswa tidak dibaca.
+- **Pecah Tugas** (mahasiswa): maksimal 20 langkah per tugas atau catatan, dengan estimasi jam dan progres.
 
 ## Menjalankan di komputer lokal
 
@@ -143,4 +151,4 @@ tests/              # tes otomatis pytest
 ## Upgrade database lama
 
 Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel).
-Wajib dijalankan setelah mengambil tahap 8 atau 9.
+Wajib dijalankan setelah mengambil tahap 8, 9, atau 10.

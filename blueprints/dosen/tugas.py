@@ -1,8 +1,9 @@
 """Dosen: membuat, mengubah, menghapus tugas, serta melihat status pengumpulan."""
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import flash, redirect, render_template, request, url_for
 
+from beban import cek_tenggat
 from db import get_db_cursor
 from notifikasi import kirim_ke_kelas
 from security import audit, role_required
@@ -78,6 +79,20 @@ def tugas_new(id_kelas):
             flash(e, "danger")
         return render_template("dosen/tugas_form.html", kelas=kelas, form=form, mode="baru", ekstensi=daftar_ekstensi()), 400
     return render_template("dosen/tugas_form.html", kelas=kelas, form=form, mode="baru", ekstensi=daftar_ekstensi())
+
+
+@bp.route("/kelas/<int:id_kelas>/cek-tenggat")
+@role_required("dosen")
+def tenggat_cek(id_kelas):
+    with get_db_cursor() as (_, cur):
+        kelas = get_kelas_milik(cur, id_kelas, get_dosen(cur)["id_dosen"])
+        try:
+            tanggal = date.fromisoformat(request.args.get("tanggal", ""))
+        except ValueError:
+            return {"galat": "Tanggal tidak valid."}, 400
+        if not 2000 <= tanggal.year <= 2100:
+            return {"galat": "Tanggal tidak valid."}, 400
+        return cek_tenggat(cur, id_kelas, kelas["id_tahun"], tanggal, parse_int(request.args.get("kecuali", "")) or 0)
 
 
 @bp.route("/tugas/<int:id_tugas>/ubah", methods=["GET", "POST"])

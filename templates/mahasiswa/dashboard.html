@@ -19,6 +19,7 @@
       <div class="small fw-bold" style="color: var(--kt-primary-text);"><i class="bi bi-lightning-charge-fill"></i> Kerjakan Sekarang</div>
       <div class="h5 fw-bold mb-1">{{ sekarang_kerjakan.judul }}</div>
       <div class="small" style="color: var(--kt-text-muted);">{{ sekarang_kerjakan.matkul or 'Pribadi' }} &middot; {{ sekarang_kerjakan.alasan }}</div>
+      {% if sekarang_kerjakan.langkah %}<div class="small mt-1">Langkah berikutnya: <strong>{{ sekarang_kerjakan.langkah.judul }}</strong> ({{ '%g'|format(sekarang_kerjakan.langkah.estimasi_jam|float) }} jam)</div>{% endif %}
     </div>
     <a href="{{ sekarang_kerjakan.url }}" class="kt-btn-primary text-decoration-none">Buka tugas</a>
   </div>

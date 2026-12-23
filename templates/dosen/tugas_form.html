@@ -29,6 +29,8 @@
         <label class="kt-label">Tenggat Waktu</label>
         <input type="datetime-local" name="tenggat_waktu" class="form-control kt-input" value="{{ form.tenggat_waktu or '' }}" required>
       </div>
+      <div class="col-12 d-none" id="cekTenggat" role="status"
+           data-url="{{ url_for('dosen.tenggat_cek', id_kelas=kelas.id_kelas) }}" data-kecuali="{{ tugas.id_tugas if tugas is defined else 0 }}"></div>
       <div class="col-12">
         <label class="kt-label">Deskripsi / Instruksi (opsional)</label>
         <textarea name="deskripsi" rows="5" class="form-control kt-input" maxlength="5000">{{ form.deskripsi or '' }}</textarea>
@@ -50,3 +52,5 @@
   </div>
 </div>
 {% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/cek_tenggat.js') }}"></script>{% endblock %}
