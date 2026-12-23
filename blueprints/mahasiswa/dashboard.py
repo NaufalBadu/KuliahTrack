@@ -39,9 +39,10 @@ def dashboard():
                    AND t.tenggat_waktu >= NOW()) AS belum_dikumpul,
               (SELECT ROUND(SUM(p.nilai * t.bobot) / SUM(t.bobot), 1) FROM pengumpulan_tugas p
                  JOIN tugas t ON t.id_tugas = p.id_tugas
+                 JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas AND k.id_tahun = %s
                  WHERE p.id_mahasiswa = %s AND p.nilai IS NOT NULL) AS rata_nilai
             """,
-            (id_tahun, mhs["id_mahasiswa"], id_tahun, mhs["id_mahasiswa"], mhs["id_mahasiswa"], mhs["id_mahasiswa"]),
+            (id_tahun, mhs["id_mahasiswa"], id_tahun, mhs["id_mahasiswa"], mhs["id_mahasiswa"], id_tahun, mhs["id_mahasiswa"]),
         )
         stat = cur.fetchone()
         hari = hari_ini()
@@ -75,10 +76,19 @@ def dashboard():
             SELECT mk.kode_matkul, ROUND(SUM(p.nilai * t.bobot) / SUM(t.bobot), 2) AS rata
             FROM pengumpulan_tugas p JOIN tugas t ON t.id_tugas = p.id_tugas
             JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul
-            WHERE p.id_mahasiswa = %s AND p.nilai IS NOT NULL
+            WHERE p.id_mahasiswa = %s AND p.nilai IS NOT NULL AND k.id_tahun = %s
             GROUP BY mk.kode_matkul ORDER BY mk.kode_matkul
-            """, (mhs["id_mahasiswa"],))
+            """, (mhs["id_mahasiswa"], id_tahun))
         data_grafik = [[r["kode_matkul"], float(r["rata"])] for r in cur.fetchall()]
-    return render_template("mahasiswa/dashboard.html", data_grafik=data_grafik, stat=stat, tahun=tahun, hari=hari,
+        cur.execute(
+            """
+            SELECT th.nama, th.semester, ROUND(SUM(p.nilai * t.bobot) / SUM(t.bobot), 1) AS rata, COUNT(*) AS jumlah
+            FROM pengumpulan_tugas p JOIN tugas t ON t.id_tugas = p.id_tugas
+            JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas JOIN tahun_akademik th ON th.id_tahun = k.id_tahun
+            WHERE p.id_mahasiswa = %s AND p.nilai IS NOT NULL
+            GROUP BY th.id_tahun, th.nama, th.semester ORDER BY th.nama DESC, th.semester DESC
+            """, (mhs["id_mahasiswa"],))
+        per_semester = cur.fetchall()
+    return render_template("mahasiswa/dashboard.html", data_grafik=data_grafik, per_semester=per_semester, stat=stat, tahun=tahun, hari=hari,
                            sesi_hari_ini=sesi_hari_ini, tugas_dekat=tugas_dekat, pengingat=pengingat,
                            sekarang_kerjakan=saran, sesi_belajar=sesi_belajar, kurang_waktu=len(peringatan), radar=radar_beban(items))

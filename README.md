@@ -19,6 +19,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 10 | Cek Tabrakan untuk dosen, Pecah Tugas | selesai |
 | 11 | Pengingat di laptop: notifikasi browser dan ekspor kalender | selesai |
 | 12 | Rencana Belajar Otomatis | selesai |
+| 13 | Tugas terlewat di rekap, rata-rata per semester, lupa password | selesai |
 
 ## Fitur tahap 1
 
@@ -100,6 +101,13 @@ kuliah. Tenggat terdekat didahulukan, satu sesi 30 menit sampai 2 jam dengan jed
 pendek boleh kurang dari 30 menit), dan tidak ada sesi sesudah tenggat. Tugas yang waktunya tidak cukup diberi
 peringatan. Tugas tanpa langkah tidak dijadwalkan.
 
+## Fitur tahap 13
+
+- **Rekap nilai**: pilihan menghitung tugas yang tidak dikumpulkan dan sudah lewat tenggat sebagai 0 (hanya tampilan dan CSV).
+- **Rata-rata nilai** mahasiswa dihitung per semester.
+- **Lupa password**: permintaan dikirim dari halaman masuk, admin memprosesnya di menu Pengguna. Tanpa email.
+  Bila satu-satunya admin lupa password, buat admin baru dengan `flask --app app create-admin`.
+
 ## Menjalankan di komputer lokal
 
 Kebutuhan: Python 3.10+, MySQL atau MariaDB (misalnya dari XAMPP), dan Git.
@@ -169,4 +177,4 @@ tests/              # tes otomatis pytest
 ## Upgrade database lama
 
 Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel).
-Wajib dijalankan setelah mengambil tahap 8, 9, 10, atau 12.
+Wajib dijalankan setelah mengambil tahap 8, 9, 10, 12, atau 13.

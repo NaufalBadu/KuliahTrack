@@ -7,6 +7,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from accounts import AccountError, create_user
 from db import get_db_cursor
+from notifikasi import kirim_ke_admin
 from security import MIN_PASSWORD, audit, dashboard_url, login_required, login_user, logout_user
 
 bp = Blueprint("auth", __name__)
@@ -102,6 +103,39 @@ def login():
         return redirect(url_for(f"{user['role']}.dashboard"))
 
     return render_template("login.html")
+
+
+@bp.route("/lupa-password", methods=["GET", "POST"])
+def lupa_password():
+    if g.user:
+        return redirect(dashboard_url())
+    if request.method == "GET":
+        return render_template("lupa_password.html")
+
+    batas = current_app.extensions["batas_lupa"]
+    key = f"lupa|{request.remote_addr}"
+    if batas.remaining_lock(key):
+        flash("Terlalu banyak permintaan dari jaringan ini. Coba lagi nanti.", "danger")
+        return render_template("lupa_password.html"), 429
+    email = request.form.get("email", "").strip().lower()
+    if not email or len(email) > 120:
+        flash("Masukkan email akunmu.", "danger")
+        return render_template("lupa_password.html"), 400
+    batas.register_failure(key)
+
+    baru = False
+    with get_db_cursor() as (_, cur):
+        cur.execute("SELECT id_user FROM users WHERE email = %s AND status = 'aktif'", (email,))
+        user = cur.fetchone()
+        if user:
+            cur.execute("INSERT IGNORE INTO permintaan_reset (id_user) VALUES (%s)", (user["id_user"],))
+            baru = cur.rowcount == 1
+    if baru:  # satu notifikasi per permintaan yang belum diproses
+        audit("reset_diminta", "users", user["id_user"], f"Permintaan reset password {email}", user_id=user["id_user"])
+        kirim_ke_admin(f"Permintaan reset password dari {email}", url_for("admin.users_list"))
+    # Pesan sama untuk email terdaftar maupun tidak.
+    flash("Jika email itu terdaftar, permintaanmu sudah diteruskan ke admin. Hubungi admin untuk menerima password sementara.", "info")
+    return redirect(url_for("auth.login"))
 
 
 @bp.route("/logout", methods=["POST"])

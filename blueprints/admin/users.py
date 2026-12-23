@@ -52,7 +52,11 @@ def users_list():
         cur.execute(PROFIL_SQL + kondisi + " ORDER BY u.id_user DESC LIMIT %s OFFSET %s",
                     params + [p["per_page"], p["offset"]])
         daftar = cur.fetchall()
-    return render_template("admin/users.html", daftar=daftar, p=p, q=q, role=role, status=status, roles=ROLES)
+    with get_db_cursor() as (_, cur):
+        cur.execute("SELECT u.id_user, u.nama_lengkap, u.email, r.waktu FROM permintaan_reset r "
+                    "JOIN users u ON u.id_user = r.id_user ORDER BY r.waktu")
+        permintaan = cur.fetchall()
+    return render_template("admin/users.html", permintaan=permintaan, daftar=daftar, p=p, q=q, role=role, status=status, roles=ROLES)
 
 
 @bp.route("/pengguna/baru", methods=["GET", "POST"])
@@ -169,6 +173,18 @@ def user_toggle(id_user):
     return redirect(referrer_aman(url_for("admin.users_list")))
 
 
+@bp.route("/pengguna/<int:id_user>/tolak-reset", methods=["POST"])
+@role_required("admin")
+def user_tolak_reset(id_user):
+    with get_db_cursor() as (_, cur):
+        cur.execute("DELETE FROM permintaan_reset WHERE id_user = %s", (id_user,))
+        ada = cur.rowcount
+    if ada:
+        audit("reset_ditolak", "users", id_user, "Permintaan reset password diabaikan")
+        flash("Permintaan reset diabaikan.", "info")
+    return redirect(url_for("admin.users_list"))
+
+
 @bp.route("/pengguna/<int:id_user>/reset-password", methods=["POST"])
 @role_required("admin")
 def user_reset(id_user):
@@ -183,6 +199,7 @@ def user_reset(id_user):
         sementara = secrets.token_urlsafe(9)
         cur.execute("UPDATE users SET password = %s WHERE id_user = %s",
                     (generate_password_hash(sementara), id_user))
+        cur.execute("DELETE FROM permintaan_reset WHERE id_user = %s", (id_user,))
     audit("password_direset", "users", id_user, f"Reset password akun {user['email']}")
     # Ditampilkan langsung (tanpa redirect) agar tidak tersimpan di cookie sesi.
     return render_template("admin/password_baru.html", user=user, password=sementara)

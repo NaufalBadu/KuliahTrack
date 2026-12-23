@@ -80,7 +80,7 @@
   {{ stat_card('Kelas Diikuti', stat.kelas, 'Semester berjalan', 'bi-people', 'rgba(79, 70, 229, 0.16)', '#818cf8') }}
   {{ stat_card('Total SKS', stat.sks, 'Dari KRS semester ini', 'bi-journal-check', 'rgba(14, 165, 233, 0.16)', '#38bdf8') }}
   {{ stat_card('Tugas Belum Dikumpul', stat.belum_dikumpul, 'Dari dosen, belum lewat tenggat', 'bi-clock', 'rgba(245, 158, 11, 0.16)', '#fbbf24', 'text-warning') }}
-  {{ stat_card('Rata-rata Nilai', stat.rata_nilai if stat.rata_nilai is not none else '-', 'Berbobot, dari tugas yang dinilai', 'bi-award', 'rgba(16, 185, 129, 0.16)', '#34d399') }}
+  {{ stat_card('Rata-rata Nilai', stat.rata_nilai if stat.rata_nilai is not none else '-', 'Semester ini, berbobot', 'bi-award', 'rgba(16, 185, 129, 0.16)', '#34d399') }}
 </div>
 
 {% if pengingat %}
@@ -142,7 +142,18 @@
     {% endfor %}
   </div>
 </div>
-{{ grafik('Rata-rata Nilai per Mata Kuliah', data_grafik, 100) }}
+{{ grafik('Rata-rata Nilai per Mata Kuliah (Semester Ini)', data_grafik, 100) }}
+{% if per_semester %}
+<div class="kt-card mt-4 overflow-hidden">
+  <div class="kt-card-header"><span class="fw-bold">Rata-rata per Semester</span></div>
+  <div class="table-responsive">
+    <table class="kt-table">
+      <thead><tr><th>Semester</th><th>Tugas dinilai</th><th>Rata-rata berbobot</th></tr></thead>
+      <tbody>{% for s in per_semester %}<tr><td>{{ s.nama }} {{ s.semester }}</td><td>{{ s.jumlah }}</td><td class="fw-bold">{{ s.rata }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
 <div class="d-flex flex-wrap gap-2 mt-3">
   <a class="kt-btn-secondary text-decoration-none" href="{{ url_for('umum.ekspor_jadwal') }}"><i class="bi bi-download"></i> Ekspor Jadwal (CSV)</a>
   <a class="kt-btn-secondary text-decoration-none" href="{{ url_for('umum.ekspor_nilai') }}"><i class="bi bi-download"></i> Ekspor Nilai (CSV)</a>
