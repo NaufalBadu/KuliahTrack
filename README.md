@@ -20,6 +20,7 @@ Dibangun dengan Flask, MySQL/MariaDB, dan Bootstrap 5.
 | 11 | Pengingat di laptop: notifikasi browser dan ekspor kalender | selesai |
 | 12 | Rencana Belajar Otomatis | selesai |
 | 13 | Tugas terlewat di rekap, rata-rata per semester, lupa password | selesai |
+| 14 | Simulasi Nilai dan Mode Fokus | selesai |
 
 ## Fitur tahap 1
 
@@ -108,6 +109,14 @@ peringatan. Tugas tanpa langkah tidak dijadwalkan.
 - **Lupa password**: permintaan dikirim dari halaman masuk, admin memprosesnya di menu Pengguna. Tanpa email.
   Bila satu-satunya admin lupa password, buat admin baru dengan `flask --app app create-admin`.
 
+## Fitur tahap 14
+
+- **Simulasi Nilai** (menu Tugas atau Dashboard mahasiswa): isi target rata-rata per mata kuliah untuk melihat nilai
+  minimal yang dibutuhkan pada tugas yang belum dinilai, atau keterangan bila target tidak mungkin. Hanya menghitung
+  tugas yang sudah dibuat dosen.
+- **Mode Fokus**: timer per langkah Pecah Tugas. Waktu disimpan di server sehingga tidak hilang saat halaman dimuat
+  ulang, hanya satu timer yang berjalan, dan satu sesi dihitung paling lama 3 jam.
+
 ## Menjalankan di komputer lokal
 
 Kebutuhan: Python 3.10+, MySQL atau MariaDB (misalnya dari XAMPP), dan Git.
@@ -176,5 +185,5 @@ tests/              # tes otomatis pytest
 
 ## Upgrade database lama
 
-Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel).
-Wajib dijalankan setelah mengambil tahap 8, 9, 10, 12, atau 13.
+Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel dan kolom).
+Wajib dijalankan setelah mengambil tahap 8, 9, 10, 12, 13, atau 14.

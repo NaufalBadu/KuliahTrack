@@ -4,6 +4,21 @@
     {% if langkah.daftar %}<span class="small" style="color: var(--kt-text-muted);">{{ langkah.selesai }}/{{ langkah.daftar|length }} selesai &middot; sisa {{ '%g'|format(langkah.sisa_jam|float) }} jam</span>{% endif %}
   </div>
   <div class="kt-card-body">
+    {% set b = langkah.berjalan %}
+    {% if b %}
+    <div class="text-center p-3 mb-3 rounded-3" style="border: 2px solid var(--kt-primary-text);">
+      <div class="small fw-bold" style="color: var(--kt-primary-text);"><i class="bi bi-stopwatch"></i> Mode Fokus</div>
+      <div class="fw-semibold text-break">{{ b.judul }}</div>
+      <div class="display-5 fw-bold my-1" id="waktuFokus" role="timer" data-detik="{{ b.sesi_detik }}" data-tersimpan="{{ b.detik_fokus }}" data-batas="{{ langkah.batas }}">00:00:00</div>
+      <div class="small mb-2" style="color: var(--kt-text-muted);">perkiraanmu {{ '%g'|format(b.estimasi_jam|float) }} jam</div>
+      <div class="small text-warning mb-2 d-none" id="fokusBatas">Satu sesi dihitung paling lama 3 jam. Hentikan lalu mulai lagi bila masih mengerjakan.</div>
+      <form method="POST" action="{{ url_for('mahasiswa.langkah_fokus', id_langkah=b.id_langkah) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="aksi" value="berhenti">
+        <button type="submit" class="kt-btn-primary"><i class="bi bi-stop-fill"></i> Berhenti</button>
+      </form>
+    </div>
+    {% endif %}
     {% if langkah.daftar %}
     <div class="progress mb-3" role="progressbar" aria-label="Progres langkah" aria-valuenow="{{ langkah.persen }}" aria-valuemin="0" aria-valuemax="100" style="height: 8px;">
       <div class="progress-bar" style="width: {{ langkah.persen }}%;"></div>
@@ -15,7 +30,14 @@
         <button type="submit" class="btn btn-sm p-0 fs-5" style="color: var(--kt-primary-text);" aria-label="{{ 'Tandai belum selesai' if l.selesai else 'Tandai selesai' }}: {{ l.judul }}"><i class="bi {{ 'bi-check-square-fill' if l.selesai else 'bi-square' }}"></i></button>
       </form>
       <span class="flex-grow-1 text-break {{ 'text-decoration-line-through opacity-50' if l.selesai }}">{{ l.judul }}</span>
-      <span class="small text-nowrap" style="color: var(--kt-text-muted);">{{ '%g'|format(l.estimasi_jam|float) }} jam</span>
+      <span class="small text-end text-nowrap" style="color: var(--kt-text-muted);">{{ '%g'|format(l.estimasi_jam|float) }} jam{% if l.total_detik %}<br>nyata {{ l.total_detik|lama }}{% endif %}</span>
+      {% if not l.selesai and not l.mulai_fokus %}
+      <form method="POST" action="{{ url_for('mahasiswa.langkah_fokus', id_langkah=l.id_langkah) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="aksi" value="mulai">
+        <button type="submit" class="btn btn-sm p-0 fs-5" style="color: var(--kt-primary-text);" title="Mulai fokus" aria-label="Mulai fokus: {{ l.judul }}"><i class="bi bi-play-circle"></i></button>
+      </form>
+      {% endif %}
       <form method="POST" action="{{ url_for('mahasiswa.langkah_hapus', id_langkah=l.id_langkah) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn btn-sm p-0" style="color: var(--kt-text-muted);" aria-label="Hapus langkah: {{ l.judul }}"><i class="bi bi-trash"></i></button>
@@ -29,6 +51,8 @@
       <div class="col-6 col-md-3"><input type="number" name="estimasi_jam" class="form-control kt-input" value="1" min="0.5" max="100" step="0.5" required aria-label="Estimasi jam"></div>
       <div class="col-6 col-md-2"><button type="submit" class="kt-btn-primary w-100">Tambah</button></div>
     </form>
+    {% if langkah.fokus_detik %}<div class="small mt-2">Total waktu fokus: <strong>{{ langkah.fokus_detik|lama }}</strong> dari perkiraan {{ '%g'|format(langkah.daftar|sum(attribute='estimasi_jam')|float) }} jam.</div>{% endif %}
     <div class="small mt-2" style="color: var(--kt-text-muted);">Hanya terlihat olehmu. Angka di kolom kedua adalah perkiraan jam pengerjaan.</div>
   </div>
 </div>
+<script src="{{ url_for('static', filename='js/fokus.js') }}" defer></script>

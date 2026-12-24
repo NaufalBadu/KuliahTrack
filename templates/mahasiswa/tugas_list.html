@@ -9,6 +9,7 @@
 </div>
 
 <div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('mahasiswa.simulasi_nilai') }}" class="kt-btn-secondary text-decoration-none ms-md-auto order-last"><i class="bi bi-calculator"></i> Simulasi Nilai</a>
   {% for kunci, nama in (('semua', 'Semua'), ('belum', 'Belum dikumpul'), ('terkumpul', 'Terkumpul'), ('dinilai', 'Dinilai')) %}
   <a href="{{ url_for('mahasiswa.tugas_list', status=kunci) }}" class="kt-btn-{{ 'primary' if filter_ == kunci else 'secondary' }} text-decoration-none">{{ nama }} ({{ hitung[kunci] }})</a>
   {% endfor %}
