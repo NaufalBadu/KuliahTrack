@@ -149,6 +149,15 @@ python app.py                   # buka http://127.0.0.1:5000
 
 Akun demo (password `Demo12345`): `admin@kampus.test`, `dosen@kampus.test`, `mahasiswa@kampus.test`.
 
+## Mengisi data contoh
+
+```bash
+flask --app app isi-data
+```
+
+Mengisi 8 mata kuliah beserta jadwal, mahasiswa, materi, tugas, dan nilai, serta mengganti nama akun bawaan lama.
+Tidak menghapus data dan aman dijalankan berulang. Password akun baru: `Demo12345`.
+
 ## Menjalankan tes
 
 ```bash

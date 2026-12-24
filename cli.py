@@ -11,6 +11,7 @@ import mysql.connector
 
 from accounts import AccountError, create_user
 from db import get_db_connection, get_db_cursor
+from isi_data import AKUN_UTAMA, isi_data
 
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 
@@ -79,11 +80,7 @@ def register_cli(app):
         """Membuat satu akun per role untuk uji coba (hanya untuk pengembangan)."""
         if os.environ.get("KT_ENV", "").lower() == "production":
             raise click.ClickException("seed-demo dinonaktifkan di production.")
-        akun = [
-            dict(role="admin", nama_lengkap="Admin Demo", email="admin@kampus.test"),
-            dict(role="dosen", nama_lengkap="Dosen Demo", email="dosen@kampus.test", nidn="0012345678", prodi="Informatika"),
-            dict(role="mahasiswa", nama_lengkap="Mahasiswa Demo", email="mahasiswa@kampus.test", nim="5240000001", prodi="Informatika", angkatan=2024),
-        ]
+        akun = [dict(d) for d in AKUN_UTAMA]
         for a in akun:
             try:
                 with get_db_cursor() as (_, cur):
@@ -91,4 +88,17 @@ def register_cli(app):
                 click.echo(f"dibuat : {a['email']} ({a['role']})")
             except AccountError as err:
                 click.echo(f"dilewati: {a['email']} - {err}")
-        click.echo(f"Password semua akun demo: {password}")
+        click.echo(f"Password semua akun: {password}")
+
+    @app.cli.command("isi-data")
+    @click.option("--password", default="Demo12345", show_default=True, help="Hanya untuk akun yang baru dibuat.")
+    def isi_data_cmd(password):
+        """Mengisi 8 mata kuliah, kelas, tugas, materi, dan nilai contoh. Tidak menghapus data."""
+        if os.environ.get("KT_ENV", "").lower() == "production":
+            raise click.ClickException("isi-data dinonaktifkan di production.")
+        try:
+            with get_db_cursor() as (_, cur):
+                jumlah = isi_data(cur, password)
+        except AccountError as err:
+            raise click.ClickException(str(err))
+        click.echo(f"Selesai: {jumlah} mata kuliah terisi. Password akun baru: {password}")
