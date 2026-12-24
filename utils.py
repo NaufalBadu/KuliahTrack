@@ -75,6 +75,15 @@ def parse_datetime(value):
     return None
 
 
+def fmt_lama(detik):
+    """Lama waktu dari detik: '45 dtk', '25 mnt', atau '1 j 5 mnt'."""
+    detik = int(detik)
+    if detik < 60:
+        return f"{detik} dtk"
+    jam, menit = detik // 3600, detik % 3600 // 60
+    return f"{jam} j {menit} mnt" if jam else f"{menit} mnt"
+
+
 def fmt_datetime(value):
     """'12 Des 2026, 23:59' untuk tampilan; kosong bila tidak ada."""
     if not value:

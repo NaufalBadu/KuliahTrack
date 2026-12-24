@@ -3,7 +3,7 @@ from flask import Blueprint
 
 bp = Blueprint("mahasiswa", __name__, url_prefix="/mahasiswa")
 
-from . import dashboard, krs, tugas, prioritas, langkah, pengingat, rencana  # noqa: E402,F401
+from . import dashboard, krs, tugas, prioritas, langkah, pengingat, rencana, simulasi  # noqa: E402,F401
 
 
 @bp.app_context_processor

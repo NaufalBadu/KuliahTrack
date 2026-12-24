@@ -83,6 +83,8 @@
   {{ stat_card('Rata-rata Nilai', stat.rata_nilai if stat.rata_nilai is not none else '-', 'Semester ini, berbobot', 'bi-award', 'rgba(16, 185, 129, 0.16)', '#34d399') }}
 </div>
 
+<div class="mb-4"><a href="{{ url_for('mahasiswa.simulasi_nilai') }}" class="kt-btn-secondary text-decoration-none"><i class="bi bi-calculator"></i> Simulasi Nilai</a></div>
+
 {% if pengingat %}
 <div class="kt-card mb-4">
   <div class="kt-card-header d-flex justify-content-between align-items-center">

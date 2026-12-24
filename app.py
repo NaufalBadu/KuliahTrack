@@ -12,7 +12,7 @@ from blueprints import admin, auth, dosen, mahasiswa, umum
 from cli import register_cli
 from dotenv import load_dotenv
 from security import init_security, wants_json
-from utils import fmt_datetime, fmt_time, input_datetime
+from utils import fmt_datetime, fmt_lama, fmt_time, input_datetime
 
 load_dotenv()
 
@@ -39,6 +39,7 @@ def create_app(test_config=None):
 
     init_security(app)
     app.jinja_env.filters["jam"] = fmt_time
+    app.jinja_env.filters["lama"] = fmt_lama
     app.jinja_env.filters["waktu"] = fmt_datetime
     app.jinja_env.filters["input_waktu"] = input_datetime
     for module in (auth, admin, dosen, mahasiswa, umum):
