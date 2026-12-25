@@ -823,3 +823,8 @@ body {
 
 /* Ikon menu (HP) bawaan Bootstrap berwarna gelap, sehingga tak terlihat pada tema gelap. */
 [data-theme="dark"] .navbar-toggler-icon { filter: invert(1) grayscale(1); }
+
+/* Kontras lebih baik untuk text-warning pada tema terang */
+[data-theme="light"] .text-warning {
+  color: #b45309 !important;
+}

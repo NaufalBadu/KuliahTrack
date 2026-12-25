@@ -94,6 +94,8 @@ def login():
             return render_template("login.html"), 401
 
         if user["status"] != "aktif":
+            throttle.reset(key)
+            audit("login_nonaktif", "users", user["id_user"], f"Percobaan login akun nonaktif: {email}", user_id=user["id_user"])
             flash("Akun Anda dinonaktifkan. Hubungi admin.", "danger")
             return render_template("login.html"), 403
 
@@ -219,5 +221,6 @@ def foto_ubah():
         flash(str(err), "danger")
     else:
         delete_upload("foto", lama)
+        audit("foto_diubah", "users", g.user["id_user"], "Menghapus foto" if hapus else "Mengganti foto")
         flash("Foto dihapus." if hapus else "Foto berhasil disimpan.", "success")
     return redirect(url_for("auth.ganti_password"))

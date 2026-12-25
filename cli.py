@@ -16,11 +16,16 @@ from isi_data import AKUN_UTAMA, isi_data
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 
 
-def jalankan_sql(cur, berkas):
+def jalankan_sql(cur, berkas, abaikan_duplikat_kolom=False):
     baris = [b for b in berkas.read_text(encoding="utf-8").splitlines() if not b.strip().startswith("--")]
     for perintah in "\n".join(baris).split(";"):
-        if perintah.strip():
+        if not perintah.strip():
+            continue
+        try:
             cur.execute(perintah.strip())
+        except mysql.connector.Error as err:
+            if not (abaikan_duplikat_kolom and err.errno == 1060):
+                raise
 
 
 def register_cli(app):
@@ -51,11 +56,7 @@ def register_cli(app):
         try:
             cur = conn.cursor()
             for berkas in sorted(MIGRATIONS.glob("*.sql"))[1:]:  # 001 menghapus data, dilewati
-                try:
-                    jalankan_sql(cur, berkas)
-                except mysql.connector.Error as err:
-                    if err.errno != 1060:  # kolom sudah ada: upgrade-db aman dijalankan berulang
-                        raise
+                jalankan_sql(cur, berkas, abaikan_duplikat_kolom=True)
             conn.commit()
         finally:
             conn.close()

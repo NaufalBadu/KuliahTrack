@@ -146,7 +146,7 @@ def tugas_delete(id_tugas):
     with get_db_cursor() as (_, cur):
         idd = get_dosen(cur)["id_dosen"]
         tugas = get_tugas_milik(cur, id_tugas, idd)
-        cur.execute("SELECT COUNT(*) AS n FROM pengumpulan_tugas WHERE id_tugas = %s", (id_tugas,))
+        cur.execute("SELECT COUNT(*) AS n FROM pengumpulan_tugas WHERE id_tugas = %s FOR UPDATE", (id_tugas,))
         n = cur.fetchone()["n"]
         if n > 0:
             flash(f"Tugas ini sudah memiliki {n} pengumpulan sehingga tidak dapat dihapus.", "danger")

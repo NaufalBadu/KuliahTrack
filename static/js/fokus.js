@@ -7,6 +7,7 @@
   const tersimpan = Number(jam.dataset.tersimpan);
   const dibuka = Date.now();
   const judul = document.title;
+  let timer = null;
 
   const format = (detik) => {
     const dua = (n) => String(n).padStart(2, "0");
@@ -17,9 +18,13 @@
     const sesi = Math.min(awal + Math.floor((Date.now() - dibuka) / 1000), batas);
     jam.textContent = format(tersimpan + sesi);
     document.title = `${format(tersimpan + sesi)} · ${judul}`;
-    if (sesi >= batas) document.getElementById("fokusBatas").classList.remove("d-none");
+    if (sesi >= batas) {
+      const elBatas = document.getElementById("fokusBatas");
+      if (elBatas) elBatas.classList.remove("d-none");
+      if (timer) clearInterval(timer);
+    }
   }
 
   tampil();
-  setInterval(tampil, 1000);
+  timer = setInterval(tampil, 1000);
 })();

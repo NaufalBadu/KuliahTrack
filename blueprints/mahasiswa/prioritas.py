@@ -155,7 +155,10 @@ def pribadi_new():
     form = {"tingkat_prioritas": "Penting", "status_pengerjaan": "Belum Dikerjakan"}
     if request.method == "POST":
         form = _baca_pribadi()
-        tenggat, pengingat, id_kelas, errors = _validasi_pribadi(form, {k["id_kelas"] for k in kelas})
+        kelas_boleh = {k["id_kelas"] for k in kelas}
+        if p["id_kelas"] is not None:
+            kelas_boleh.add(p["id_kelas"])
+        tenggat, pengingat, id_kelas, errors = _validasi_pribadi(form, kelas_boleh)
         if not errors:
             with get_db_cursor() as (_, cur):
                 cur.execute(

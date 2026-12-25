@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import empty_state, pagination %}
+{% from "_macros.html" import empty_state %}
 {% block title %}Materi {{ kelas.kode_matkul }} — KuliahTrack{% endblock %}
 {% block content %}
 <a href="{{ url_for('umum.materi_kelas') }}" class="small text-decoration-none" style="color: var(--kt-primary-text);"><i class="bi bi-arrow-left"></i> Semua kelas</a>

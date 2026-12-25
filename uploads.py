@@ -3,7 +3,7 @@
 - Disimpan di luar folder static/ (tidak bisa dibuka lewat URL langsung).
 - Nama di disk acak (uuid), nama asli hanya dipakai sebagai nama unduhan.
 - Hanya ekstensi tertentu yang diizinkan, dan isi berkas dicocokkan dengan ekstensinya.
-- Pengunduhan selalu lewat route yang memeriksa hak akses, dan selalu sebagai unduhan (attachment).
+- Pengunduhan berkas selalu lewat route yang memeriksa hak akses (umumnya sebagai attachment; foto profil dikirim inline untuk tag <img>).
 """
 import re
 import uuid
@@ -79,17 +79,29 @@ def save_foto(storage):
     return tersimpan
 
 
+def _nama_aman(tersimpan):
+    return bool(tersimpan and tersimpan not in (".", "..") and Path(tersimpan).name == tersimpan)
+
+
 def ganti_foto(cur, id_user, storage):
     """Simpan atau hapus (storage=None) foto pengguna. Mengembalikan nama foto lama untuk dibuang."""
     baru = save_foto(storage) if storage else None
-    cur.execute("SELECT foto FROM users WHERE id_user = %s FOR UPDATE", (id_user,))
-    lama = cur.fetchone()["foto"]
-    cur.execute("UPDATE users SET foto = %s WHERE id_user = %s", (baru, id_user))
+    try:
+        cur.execute("SELECT foto FROM users WHERE id_user = %s FOR UPDATE", (id_user,))
+        row = cur.fetchone()
+        if not row:
+            delete_upload("foto", baru)
+            return None
+        lama = row["foto"]
+        cur.execute("UPDATE users SET foto = %s WHERE id_user = %s", (baru, id_user))
+    except Exception:
+        delete_upload("foto", baru)
+        raise
     return lama
 
 
 def delete_upload(subdir, tersimpan):
-    if tersimpan and Path(tersimpan).name == tersimpan:
+    if _nama_aman(tersimpan):
         try:
             (upload_root() / subdir / tersimpan).unlink(missing_ok=True)
         except OSError:
@@ -97,7 +109,7 @@ def delete_upload(subdir, tersimpan):
 
 
 def send_upload(subdir, tersimpan, nama_unduhan):
-    if not tersimpan or Path(tersimpan).name != tersimpan:
+    if not _nama_aman(tersimpan):
         abort(404)
     return send_from_directory(upload_root() / subdir, tersimpan, as_attachment=True, download_name=nama_unduhan)
 

@@ -1,5 +1,8 @@
 """Halaman Simulasi Nilai. Target tidak disimpan; dikirim lewat alamat halaman."""
+import re
 from decimal import Decimal, InvalidOperation
+
+_TARGET_RE = re.compile(r"^\d+(?:[.,]\d+)?$")
 
 from flask import render_template, request
 
@@ -12,8 +15,11 @@ from .common import get_mahasiswa, get_tahun_aktif
 
 
 def _baca_target(teks):
+    bersih = teks.strip()
+    if not _TARGET_RE.match(bersih):
+        return None
     try:
-        nilai = Decimal(teks.strip().replace(",", "."))
+        nilai = Decimal(bersih.replace(",", "."))
     except InvalidOperation:
         return None
     return nilai if nilai.is_finite() and 0 <= nilai <= 100 else None

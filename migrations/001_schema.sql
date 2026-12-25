@@ -8,7 +8,7 @@
 -- lalu membuatnya ulang. Jangan dijalankan di database yang datanya masih dipakai.
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS permintaan_reset, jam_belajar, langkah_tugas, notifikasi, materi, pengumuman, audit_log, tugas_pribadi, prioritas_tugas_mahasiswa, pengumpulan_tugas,
+DROP TABLE IF EXISTS permintaan_reset, percobaan, jam_belajar, langkah_tugas, notifikasi, materi, pengumuman, audit_log, tugas_pribadi, prioritas_tugas_mahasiswa, pengumpulan_tugas,
     tugas, jadwal_kuliah, peserta_kelas, kelas_kuliah, mata_kuliah, tahun_akademik,
     dosen, mahasiswa, users, pengguna;
 SET FOREIGN_KEY_CHECKS = 1;

@@ -50,7 +50,7 @@
 </div>
 {% endif %}
 
-{% include "mahasiswa/_langkah.html" %}
+{% if not terkunci %}{% include "mahasiswa/_langkah.html" %}{% endif %}
 
 <div class="kt-card">
   <div class="kt-card-header"><span class="fw-bold">Jawaban Saya</span>
