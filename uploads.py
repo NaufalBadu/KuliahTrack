@@ -64,6 +64,30 @@ def save_upload(storage, subdir, keep_name=False):
     return tersimpan, bersih
 
 
+EKSTENSI_FOTO = (".jpg", ".jpeg", ".png")
+MAKS_FOTO = 5 * 1024 * 1024
+
+
+def save_foto(storage):
+    """Foto profil: hanya JPG/PNG (isi diperiksa), maksimal 5 MB. Mengembalikan nama tersimpan."""
+    if Path(storage.filename or "").suffix.lower() not in EKSTENSI_FOTO:
+        raise UploadError("Foto harus berformat JPG atau PNG.")
+    tersimpan, _ = save_upload(storage, "foto")
+    if (upload_root() / "foto" / tersimpan).stat().st_size > MAKS_FOTO:
+        delete_upload("foto", tersimpan)
+        raise UploadError("Ukuran foto maksimal 5 MB.")
+    return tersimpan
+
+
+def ganti_foto(cur, id_user, storage):
+    """Simpan atau hapus (storage=None) foto pengguna. Mengembalikan nama foto lama untuk dibuang."""
+    baru = save_foto(storage) if storage else None
+    cur.execute("SELECT foto FROM users WHERE id_user = %s FOR UPDATE", (id_user,))
+    lama = cur.fetchone()["foto"]
+    cur.execute("UPDATE users SET foto = %s WHERE id_user = %s", (baru, id_user))
+    return lama
+
+
 def delete_upload(subdir, tersimpan):
     if tersimpan and Path(tersimpan).name == tersimpan:
         try:

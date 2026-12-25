@@ -16,25 +16,36 @@ AKUN_UTAMA = [
     dict(role="mahasiswa", nama_lengkap="Rizky Pratama", email="mahasiswa@kampus.test", nim="5240000001", prodi="Informatika", angkatan=2024),
 ]
 
+_DOSEN = [
+    ("Siti Rahmawati, M.T.", "siti"), ("Andi Wijaya, M.Cs.", "andi"), ("Ahmad Fauzi, M.Ag.", "ahmad"),
+    ("Maya Anggraini, M.Kom.", "maya"), ("Hendra Gunawan, M.T.", "hendra"), ("Rina Kartika, M.Cs.", "rina"),
+    ("Yusuf Hidayat, M.Kom.", "yusuf"),
+]
+# Bersama akun utama "mahasiswa@kampus.test" menjadi 20 mahasiswa.
+_MAHASISWA = [
+    "Dewi Lestari", "Fajar Nugroho", "Nadia Putri", "Bagas Saputra", "Citra Maharani", "Dimas Prasetyo",
+    "Eka Wulandari", "Gilang Ramadhan", "Hana Safitri", "Irfan Maulana", "Intan Permata", "Joko Susilo",
+    "Kartika Sari", "Lukman Hakim", "Mega Puspita", "Oki Firmansyah", "Putri Ayu", "Reza Kurniawan", "Salsabila Zahra",
+]
 AKUN_TAMBAHAN = [
-    dict(role="dosen", nama_lengkap="Siti Rahmawati, M.T.", email="siti@kampus.test", nidn="0012345679", prodi="Informatika"),
-    dict(role="dosen", nama_lengkap="Andi Wijaya, M.Cs.", email="andi@kampus.test", nidn="0012345680", prodi="Informatika"),
-    dict(role="dosen", nama_lengkap="Ahmad Fauzi, M.Ag.", email="ahmad@kampus.test", nidn="0012345681", prodi="Informatika"),
-    dict(role="mahasiswa", nama_lengkap="Dewi Lestari", email="dewi@kampus.test", nim="5240000002", prodi="Informatika", angkatan=2024),
-    dict(role="mahasiswa", nama_lengkap="Fajar Nugroho", email="fajar@kampus.test", nim="5240000003", prodi="Informatika", angkatan=2024),
-    dict(role="mahasiswa", nama_lengkap="Nadia Putri", email="nadia@kampus.test", nim="5240000004", prodi="Informatika", angkatan=2024),
+    dict(role="dosen", nama_lengkap=nama, email=f"{alias}@kampus.test", nidn=str(12345679 + i).zfill(10), prodi="Informatika")
+    for i, (nama, alias) in enumerate(_DOSEN)
+] + [
+    dict(role="mahasiswa", nama_lengkap=nama, email=f"{nama.split()[0].lower()}@kampus.test", nim=str(5240000002 + i),
+         prodi="Informatika", angkatan=2024)
+    for i, nama in enumerate(_MAHASISWA)
 ]
 
 # kode, nama, sks, email dosen, hari, mulai, selesai, ruang, jenis
 MATKUL = [
     ("DFE301", "Desain Front End", 3, "dosen@kampus.test", "Senin", "08:00", "10:30", "Lab 1", "Teori"),
-    ("BD302", "Bisnis Digital", 2, "andi@kampus.test", "Senin", "13:00", "14:40", "R201", "Teori"),
+    ("BD302", "Bisnis Digital", 3, "andi@kampus.test", "Senin", "13:00", "15:30", "R201", "Teori"),
     ("PAM303", "Pengembangan Aplikasi Mobile", 3, "siti@kampus.test", "Selasa", "08:00", "10:30", "Lab 2", "Teori"),
-    ("PBD304", "Pengantar Big Data", 3, "andi@kampus.test", "Selasa", "13:00", "15:30", "R202", "Teori"),
+    ("PBD304", "Pengantar Big Data", 3, "maya@kampus.test", "Selasa", "13:00", "15:30", "R202", "Teori"),
     ("AG305", "Agama", 2, "ahmad@kampus.test", "Rabu", "08:00", "09:40", "R101", "Teori"),
-    ("MWS306", "Mobile Web Service Teori", 2, "dosen@kampus.test", "Rabu", "10:00", "11:40", "R203", "Teori"),
-    ("MWS307", "Mobile Web Service Praktik", 1, "dosen@kampus.test", "Kamis", "08:00", "10:30", "Lab 1", "Praktikum"),
-    ("MP308", "Metodologi Penelitian", 3, "siti@kampus.test", "Jumat", "08:00", "10:30", "R204", "Teori"),
+    ("MWS306", "Mobile Web Service Teori", 2, "hendra@kampus.test", "Rabu", "10:00", "11:40", "R203", "Teori"),
+    ("MWS307", "Mobile Web Service Praktik", 1, "rina@kampus.test", "Kamis", "08:00", "10:30", "Lab 1", "Praktikum"),
+    ("MP308", "Metodologi Penelitian", 3, "yusuf@kampus.test", "Jumat", "08:00", "10:30", "R204", "Teori"),
 ]
 
 # kode, judul, tenggat (hari dari sekarang), bobot, kepentingan, deskripsi
@@ -52,7 +63,7 @@ TUGAS = [
     ("MP308", "Draf Latar Belakang Penelitian", 8, 2, "Penting", "Tulis latar belakang dan rumusan masalah."),
 ]
 
-# Tugas yang sudah lewat: nilai tiap mahasiswa (urut Rizky, Dewi, Fajar, Nadia)
+# Tugas yang sudah lewat: nilai empat mahasiswa pertama (Rizky, Dewi, Fajar, Nadia); sisanya dihitung.
 NILAI = {
     "Wireframe Halaman Beranda": (88, 92, 75, 85),
     "Rancangan Antarmuka Aplikasi": (82, 90, 78, None),
@@ -106,13 +117,26 @@ def isi_data(cur, password, sekarang=None):
         mk = _satu(cur, "SELECT id_matkul FROM mata_kuliah WHERE kode_matkul = %s", kode)
         if mk:
             id_matkul = mk["id_matkul"]
+            if kode == "BD302":  # versi lama data contoh: 2 SKS (total 19)
+                cur.execute("UPDATE mata_kuliah SET sks = 3 WHERE id_matkul = %s AND sks = 2", (id_matkul,))
         else:
             cur.execute("INSERT INTO mata_kuliah (kode_matkul, nama_matkul, sks) VALUES (%s, %s, %s)", (kode, nama, sks))
             id_matkul = cur.lastrowid
         k = _satu(cur, "SELECT id_kelas, id_dosen FROM kelas_kuliah WHERE id_matkul = %s AND id_tahun = %s AND kode_kelas = 'A'",
                   id_matkul, tahun)
         if k:
-            kelas[kode] = (k["id_kelas"], k["id_dosen"])
+            id_dosen = k["id_dosen"]
+            # Satu dosen satu mata kuliah. Hanya dipindah bila pengampunya masih dosen contoh.
+            if id_dosen != dosen[email] and id_dosen in dosen.values():
+                id_dosen = dosen[email]
+                cur.execute("UPDATE kelas_kuliah SET id_dosen = %s WHERE id_kelas = %s", (id_dosen, k["id_kelas"]))
+                cur.execute("UPDATE tugas SET id_dosen = %s WHERE id_kelas = %s", (id_dosen, k["id_kelas"]))
+                cur.execute("UPDATE pengumpulan_tugas p JOIN tugas t ON t.id_tugas = p.id_tugas SET p.dinilai_oleh = %s "
+                            "WHERE t.id_kelas = %s AND p.dinilai_oleh IS NOT NULL", (id_dosen, k["id_kelas"]))
+            if kode == "BD302":
+                cur.execute("UPDATE jadwal_kuliah SET jam_selesai = %s WHERE id_kelas = %s AND jam_selesai = '14:40'",
+                            (selesai, k["id_kelas"]))
+            kelas[kode] = (k["id_kelas"], id_dosen)
         else:
             cur.execute("INSERT INTO kelas_kuliah (id_matkul, id_tahun, id_dosen, kode_kelas, kapasitas) VALUES (%s, %s, %s, 'A', 40)",
                         (id_matkul, tahun, dosen[email]))
@@ -120,7 +144,8 @@ def isi_data(cur, password, sekarang=None):
             cur.execute("INSERT INTO jadwal_kuliah (id_kelas, hari, jam_mulai, jam_selesai, ruangan, jenis_pertemuan) "
                         "VALUES (%s, %s, %s, %s, %s, %s)", (kelas[kode][0], hari, mulai, selesai, ruang, jenis))
         for idm in mahasiswa:
-            cur.execute("INSERT IGNORE INTO peserta_kelas (id_kelas, id_mahasiswa) VALUES (%s, %s)", (kelas[kode][0], idm))
+            cur.execute("INSERT INTO peserta_kelas (id_kelas, id_mahasiswa) VALUES (%s, %s) "
+                        "ON DUPLICATE KEY UPDATE status = 'aktif'", (kelas[kode][0], idm))
         judul = f"Pertemuan 1: Pengantar {nama}"
         if not _satu(cur, "SELECT 1 FROM materi WHERE id_kelas = %s AND judul = %s", kelas[kode][0], judul):
             cur.execute("INSERT INTO materi (id_kelas, judul, deskripsi) VALUES (%s, %s, %s)",
@@ -128,23 +153,29 @@ def isi_data(cur, password, sekarang=None):
 
     for kode, judul, hari, bobot, kepentingan, deskripsi in TUGAS:
         id_kelas, id_dosen = kelas[kode]
-        if _satu(cur, "SELECT 1 FROM tugas WHERE id_kelas = %s AND judul = %s", id_kelas, judul):
+        ada = _satu(cur, "SELECT id_tugas, tenggat_waktu FROM tugas WHERE id_kelas = %s AND judul = %s", id_kelas, judul)
+        if ada:
+            id_tugas, tenggat = ada["id_tugas"], ada["tenggat_waktu"]
+        else:
+            tenggat = (sekarang + timedelta(days=hari)).replace(hour=23, minute=59, second=0, microsecond=0)
+            cur.execute("INSERT INTO tugas (id_kelas, id_dosen, judul, deskripsi, tenggat_waktu, kepentingan, bobot) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s)", (id_kelas, id_dosen, judul, deskripsi, tenggat, kepentingan, bobot))
+            id_tugas = cur.lastrowid
+            if judul == LANGKAH[0]:
+                for nama_langkah, jam in LANGKAH[1]:
+                    cur.execute("INSERT INTO langkah_tugas (id_mahasiswa, id_tugas, judul, estimasi_jam) VALUES (%s, %s, %s, %s)",
+                                (mahasiswa[0], id_tugas, nama_langkah, jam))
+        if judul not in NILAI or tenggat >= sekarang:
             continue
-        tenggat = (sekarang + timedelta(days=hari)).replace(hour=23, minute=59, second=0, microsecond=0)
-        cur.execute("INSERT INTO tugas (id_kelas, id_dosen, judul, deskripsi, tenggat_waktu, kepentingan, bobot) "
-                    "VALUES (%s, %s, %s, %s, %s, %s, %s)", (id_kelas, id_dosen, judul, deskripsi, tenggat, kepentingan, bobot))
-        id_tugas = cur.lastrowid
-        for idm, nilai in zip(mahasiswa, NILAI.get(judul, ())):
+        for i, idm in enumerate(mahasiswa):
+            nilai = NILAI[judul][i] if i < len(NILAI[judul]) else 65 + (i * 7 + len(judul)) % 31
             if nilai is None:
                 continue
-            cur.execute("INSERT INTO pengumpulan_tugas (id_tugas, id_mahasiswa, isi_jawaban, waktu_kumpul, status, nilai, "
+            # IGNORE: jawaban atau nilai yang sudah ada tidak ditimpa.
+            cur.execute("INSERT IGNORE INTO pengumpulan_tugas (id_tugas, id_mahasiswa, isi_jawaban, waktu_kumpul, status, nilai, "
                         "feedback, dinilai_oleh, dinilai_pada) VALUES (%s, %s, %s, %s, 'terkumpul', %s, %s, %s, %s)",
                         (id_tugas, idm, "Jawaban tugas terlampir.", tenggat - timedelta(days=1), nilai,
                          "Sudah baik, rapikan lagi penjelasannya.", id_dosen, min(sekarang, tenggat + timedelta(days=1))))
-        if judul == LANGKAH[0]:
-            for nama_langkah, jam in LANGKAH[1]:
-                cur.execute("INSERT INTO langkah_tugas (id_mahasiswa, id_tugas, judul, estimasi_jam) VALUES (%s, %s, %s, %s)",
-                            (mahasiswa[0], id_tugas, nama_langkah, jam))
 
     for judul, hari, prioritas in (("Belajar untuk UAS", 10, "Penting"), ("Perpanjang kartu perpustakaan", 2, "Mendesak")):
         if not _satu(cur, "SELECT 1 FROM tugas_pribadi WHERE id_mahasiswa = %s AND judul_tugas = %s", mahasiswa[0], judul):

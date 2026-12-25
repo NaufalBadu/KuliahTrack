@@ -17,7 +17,12 @@ def test_isi_data_lengkap_aman_diulang_dan_tanpa_kata_demo(app, db):
     hitung = {t: jumlah(db, t) for t in ("users", "mata_kuliah", "kelas_kuliah", "jadwal_kuliah", "peserta_kelas",
                                         "tugas", "pengumpulan_tugas", "materi", "langkah_tugas", "tugas_pribadi", "pengumuman")}
     assert hitung["mata_kuliah"] == hitung["kelas_kuliah"] == hitung["jadwal_kuliah"] == 8
-    assert hitung["peserta_kelas"] == 32 and hitung["tugas"] == 11 and hitung["pengumpulan_tugas"] == 11
+    assert hitung["users"] == 29 and hitung["peserta_kelas"] == 160 and hitung["tugas"] == 11
+    assert hitung["pengumpulan_tugas"] == 59
+    db.execute("SELECT SUM(sks) AS n FROM mata_kuliah")
+    assert db.fetchone()["n"] == 20
+    db.execute("SELECT COUNT(DISTINCT id_dosen) AS n FROM kelas_kuliah")
+    assert db.fetchone()["n"] == 8
     assert runner.invoke(args=["isi-data"]).exit_code == 0
     assert {t: jumlah(db, t) for t in hitung} == hitung
 
@@ -30,3 +35,24 @@ def test_isi_data_lengkap_aman_diulang_dan_tanpa_kata_demo(app, db):
     for alamat in ("/mahasiswa/", "/mahasiswa/krs", "/mahasiswa/jadwal", "/mahasiswa/rencana", "/mahasiswa/simulasi"):
         assert c.get(alamat).status_code == 200
     assert "Metodologi Penelitian" in teks(c.get("/mahasiswa/jadwal"))
+
+
+def test_data_contoh_lama_disesuaikan(app, db):
+    """Database yang sudah diisi versi lama: dosen dibagi ulang, SKS jadi 20, KRS yang dibatalkan diambil lagi."""
+    runner = app.test_cli_runner()
+    assert runner.invoke(args=["isi-data"]).exit_code == 0
+    db.execute("SELECT id_dosen FROM dosen ORDER BY id_dosen LIMIT 1")
+    satu = db.fetchone()["id_dosen"]
+    db.execute("UPDATE kelas_kuliah SET id_dosen = %s", (satu,))
+    db.execute("UPDATE tugas SET id_dosen = %s", (satu,))
+    db.execute("UPDATE mata_kuliah SET sks = 2 WHERE kode_matkul = 'BD302'")
+    db.execute("UPDATE peserta_kelas SET status = 'keluar'")
+    assert runner.invoke(args=["isi-data"]).exit_code == 0
+    db.execute("SELECT COUNT(DISTINCT id_dosen) AS n FROM kelas_kuliah")
+    assert db.fetchone()["n"] == 8
+    db.execute("SELECT COUNT(*) AS n FROM tugas t JOIN kelas_kuliah k ON k.id_kelas = t.id_kelas AND k.id_dosen <> t.id_dosen")
+    assert db.fetchone()["n"] == 0
+    db.execute("SELECT SUM(sks) AS n FROM mata_kuliah")
+    assert db.fetchone()["n"] == 20
+    db.execute("SELECT COUNT(*) AS n FROM peserta_kelas WHERE status = 'aktif'")
+    assert db.fetchone()["n"] == 160

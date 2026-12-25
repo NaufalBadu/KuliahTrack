@@ -1,7 +1,7 @@
 """Autentikasi: halaman awal, registrasi (khusus mahasiswa), login, dan logout."""
 import mysql.connector
 from flask import (
-    Blueprint, current_app, flash, g, redirect, render_template, request, url_for,
+    Blueprint, abort, current_app, flash, g, redirect, render_template, request, send_from_directory, url_for,
 )
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -9,6 +9,7 @@ from accounts import AccountError, create_user
 from db import get_db_cursor
 from notifikasi import kirim_ke_admin
 from security import MIN_PASSWORD, audit, dashboard_url, login_required, login_user, logout_user
+from uploads import UploadError, delete_upload, ganti_foto, has_file, upload_root
 
 bp = Blueprint("auth", __name__)
 
@@ -187,3 +188,36 @@ def ganti_password():
     audit("password_diganti", "users", g.user["id_user"], "Ganti password sendiri")
     flash("Password berhasil diganti.", "success")
     return redirect(dashboard_url())
+
+
+@bp.route("/foto/<int:id_user>")
+@login_required
+def foto(id_user):
+    """Foto hanya untuk pemiliknya dan admin."""
+    if g.user["id_user"] != id_user and g.user["role"] != "admin":
+        abort(403)
+    with get_db_cursor() as (_, cur):
+        cur.execute("SELECT foto FROM users WHERE id_user = %s", (id_user,))
+        u = cur.fetchone()
+    if not u or not u["foto"]:
+        abort(404)
+    return send_from_directory(upload_root() / "foto", u["foto"])
+
+
+@bp.route("/foto", methods=["POST"])
+@login_required
+def foto_ubah():
+    berkas = request.files.get("foto")
+    hapus = bool(request.form.get("hapus"))
+    if not hapus and not has_file(berkas):
+        flash("Pilih berkas foto terlebih dahulu.", "danger")
+        return redirect(url_for("auth.ganti_password"))
+    try:
+        with get_db_cursor() as (_, cur):
+            lama = ganti_foto(cur, g.user["id_user"], None if hapus else berkas)
+    except UploadError as err:
+        flash(str(err), "danger")
+    else:
+        delete_upload("foto", lama)
+        flash("Foto dihapus." if hapus else "Foto berhasil disimpan.", "success")
+    return redirect(url_for("auth.ganti_password"))

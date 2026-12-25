@@ -2,18 +2,19 @@
 agar riwayat kelas, tugas, dan nilai tetap utuh. Role tidak dapat diubah setelah akun dibuat."""
 import secrets
 
-from flask import flash, g, redirect, render_template, request, url_for
+from flask import abort, flash, g, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
 from accounts import AccountError, create_user
 from db import get_db_cursor
 from security import EMAIL_REGEX, NIDN_REGEX, NIM_REGEX, ROLES, audit, referrer_aman, role_required
+from uploads import UploadError, delete_upload, ganti_foto, has_file
 from utils import clean, current_page, paginate, parse_int
 
 from . import bp
 
 PROFIL_SQL = """
-    SELECT u.id_user, u.nama_lengkap, u.email, u.role, u.status, u.created_at,
+    SELECT u.id_user, u.nama_lengkap, u.email, u.role, u.status, u.foto, u.created_at,
            m.nim, m.angkatan, d.nidn, COALESCE(m.prodi, d.prodi) AS prodi
     FROM users u
     LEFT JOIN mahasiswa m ON m.id_user = u.id_user
@@ -203,3 +204,26 @@ def user_reset(id_user):
     audit("password_direset", "users", id_user, f"Reset password akun {user['email']}")
     # Ditampilkan langsung (tanpa redirect) agar tidak tersimpan di cookie sesi.
     return render_template("admin/password_baru.html", user=user, password=sementara)
+
+
+@bp.route("/pengguna/<int:id_user>/foto", methods=["POST"])
+@role_required("admin")
+def user_foto(id_user):
+    berkas = request.files.get("foto")
+    hapus = bool(request.form.get("hapus"))
+    tujuan = redirect(url_for("admin.user_edit", id_user=id_user))
+    if not hapus and not has_file(berkas):
+        flash("Pilih berkas foto terlebih dahulu.", "danger")
+        return tujuan
+    try:
+        with get_db_cursor() as (_, cur):
+            if not _get_user(cur, id_user):
+                abort(404)
+            lama = ganti_foto(cur, id_user, None if hapus else berkas)
+    except UploadError as err:
+        flash(str(err), "danger")
+        return tujuan
+    delete_upload("foto", lama)
+    audit("foto_diubah", "users", id_user, "Menghapus foto" if hapus else "Mengganti foto")
+    flash("Foto dihapus." if hapus else "Foto berhasil disimpan.", "success")
+    return tujuan
