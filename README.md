@@ -155,7 +155,7 @@ Akun demo (password `Demo12345`): `admin@kampus.test`, `dosen@kampus.test`, `mah
 flask --app app isi-data
 ```
 
-Mengisi 8 mata kuliah (20 SKS, 8 dosen, 20 mahasiswa) beserta jadwal, materi, tugas, dan nilai, serta mengganti nama akun bawaan lama.
+Mengisi 8 mata kuliah (20 SKS, 8 dosen, 20 mahasiswa) beserta jadwal, materi, tugas, dan nilai seakan satu semester sudah berjalan, serta mengganti nama akun bawaan lama.
 Tidak menghapus data dan aman dijalankan berulang. Password akun baru: `Demo12345`.
 
 ## Menjalankan tes
