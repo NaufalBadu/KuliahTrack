@@ -11,82 +11,86 @@
 </head>
 <body>
   {% if current_user %}
-  <nav class="navbar navbar-expand-lg kt-navbar">
-    <div class="container">
-      <a class="kt-brand" href="{{ dashboard_url() }}">
-        <span class="kt-brand-icon">
-          <i class="bi bi-book"></i>
-        </span>
-        <span>Kuliah<span class="kt-brand-accent">Track</span></span>
-      </a>
+  <header class="kt-navbar d-flex align-items-center gap-2 px-3">
+    <button type="button" class="kt-theme-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#ktSidebar" aria-controls="ktSidebar" aria-label="Buka menu">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+    <a class="kt-brand me-auto" href="{{ dashboard_url() }}">
+      <span class="kt-brand-icon"><i class="bi bi-book"></i></span>
+      <span>Kuliah<span class="kt-brand-accent">Track</span></span>
+    </a>
+    <button type="button" class="kt-theme-btn" data-theme-toggle title="Ganti Tema Gelap/Terang" aria-label="Ganti Tema">
+      <i class="bi bi-sun" data-theme-icon></i>
+    </button>
+    <a href="{{ url_for('umum.notifikasi') }}" class="kt-theme-btn text-decoration-none position-relative" title="Notifikasi" aria-label="Notifikasi">
+      <i class="bi bi-bell"></i>{% if jumlah_notifikasi %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ jumlah_notifikasi }}</span>{% endif %}
+    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="kt-btn-logout">Keluar</button>
+    </form>
+  </header>
 
-      <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#ktNavMenu" aria-controls="ktNavMenu" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <div class="collapse navbar-collapse kt-navbar-collapse" id="ktNavMenu">
-        <ul class="navbar-nav flex-wrap justify-content-center mx-auto gap-1">
-          {# Daftar menu per role. Tambahkan menu baru di sini setiap tahap selesai. #}
+  <div class="kt-layout">
+    <aside class="offcanvas-lg offcanvas-start kt-sidebar" tabindex="-1" id="ktSidebar" aria-label="Menu utama">
+      <div class="offcanvas-header">
+        <span class="fw-bold">Menu</span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#ktSidebar" aria-label="Tutup menu"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column p-0">
+        <a class="kt-profil" href="{{ url_for('auth.ganti_password') }}" title="Akun saya">
+          {% if current_user.foto %}
+          <img src="{{ url_for('auth.foto', id_user=current_user.id_user, v=current_user.foto) }}" alt="Foto {{ current_user.nama_lengkap }}" class="kt-foto">
+          {% else %}
+          <span class="kt-foto kt-foto-inisial" aria-hidden="true">{{ current_user.nama_lengkap[0]|upper }}</span>
+          {% endif %}
+          <span class="fw-bold mt-2">{{ current_user.nama_lengkap }}</span>
+          {% if current_user.nomor %}<span class="small kt-profil-nomor">{{ current_user.nomor }}</span>{% endif %}
+          <span class="kt-role-badge mt-1">{{ current_user.role }}</span>
+        </a>
+        <ul class="nav flex-column gap-1 p-3">
+          {# Daftar menu per role: (endpoint, ikon, label, awalan endpoint aktif). #}
           {% set nav_items = {
             'admin': [
-              ('admin.dashboard',   'Dashboard',      ('admin.dashboard',)),
-              ('admin.users_list',  'Pengguna',       ('admin.user',)),
-              ('admin.tahun_list',  'Tahun Akademik', ('admin.tahun',)),
-              ('admin.matkul_list', 'Mata Kuliah',    ('admin.matkul',)),
-              ('admin.kelas_list',  'Kelas',          ('admin.kelas', 'admin.jadwal')),
-              ('umum.pengumuman',   'Pengumuman',     ('umum.pengumuman',)),
+              ('admin.dashboard', 'speedometer2',   'Dashboard',      ('admin.dashboard', 'speedometer2',)),
+              ('admin.users_list', 'people',  'Pengguna',       ('admin.user',)),
+              ('admin.tahun_list', 'calendar3',  'Tahun Akademik', ('admin.tahun',)),
+              ('admin.matkul_list', 'book', 'Mata Kuliah',    ('admin.matkul',)),
+              ('admin.kelas_list', 'easel',  'Kelas',          ('admin.kelas', 'admin.jadwal')),
+              ('umum.pengumuman', 'megaphone',   'Pengumuman',     ('umum.pengumuman', 'megaphone',)),
             ],
             'dosen': [
-              ('dosen.dashboard',  'Dashboard',  ('dosen.dashboard',)),
-              ('dosen.kelas_list', 'Kelas Saya', ('dosen.kelas', 'dosen.tugas', 'dosen.nilai', 'dosen.pengumpulan', 'dosen.rekap')),
-              ('umum.materi_kelas', 'Materi',     ('umum.materi',)),
-              ('umum.pengumuman', 'Pengumuman',   ('umum.pengumuman',)),
+              ('dosen.dashboard', 'speedometer2',  'Dashboard',  ('dosen.dashboard', 'speedometer2',)),
+              ('dosen.kelas_list', 'easel', 'Kelas Saya', ('dosen.kelas', 'dosen.tugas', 'dosen.nilai', 'dosen.pengumpulan', 'dosen.rekap')),
+              ('umum.materi_kelas', 'folder2-open', 'Materi',     ('umum.materi',)),
+              ('umum.pengumuman', 'megaphone', 'Pengumuman',   ('umum.pengumuman', 'megaphone',)),
             ],
             'mahasiswa': [
-              ('mahasiswa.dashboard', 'Dashboard', ('mahasiswa.dashboard',)),
-              ('mahasiswa.krs',       'KRS',       ('mahasiswa.krs',)),
-              ('mahasiswa.jadwal',    'Jadwal',    ('mahasiswa.jadwal',)),
-              ('mahasiswa.tugas_list', 'Tugas',    ('mahasiswa.tugas',)),
-              ('mahasiswa.prioritas', 'Prioritas', ('mahasiswa.prioritas',)),
-              ('mahasiswa.rencana', 'Rencana', ('mahasiswa.rencana',)),
-              ('mahasiswa.pribadi_list', 'Catatan', ('mahasiswa.pribadi',)),
-              ('umum.materi_kelas', 'Materi', ('umum.materi',)),
-              ('umum.pengumuman', 'Pengumuman', ('umum.pengumuman',)),
+              ('mahasiswa.dashboard', 'speedometer2', 'Dashboard', ('mahasiswa.dashboard', 'speedometer2',)),
+              ('mahasiswa.krs', 'journal-check',       'KRS',       ('mahasiswa.krs', 'journal-check',)),
+              ('mahasiswa.jadwal', 'calendar-week',    'Jadwal',    ('mahasiswa.jadwal', 'calendar-week',)),
+              ('mahasiswa.tugas_list', 'clipboard-check', 'Tugas',    ('mahasiswa.tugas',)),
+              ('mahasiswa.prioritas', 'grid-1x2', 'Prioritas', ('mahasiswa.prioritas', 'grid-1x2',)),
+              ('mahasiswa.rencana', 'clock-history', 'Rencana', ('mahasiswa.rencana', 'clock-history',)),
+              ('mahasiswa.pribadi_list', 'sticky', 'Catatan', ('mahasiswa.pribadi',)),
+              ('umum.materi_kelas', 'folder2-open', 'Materi', ('umum.materi',)),
+              ('umum.pengumuman', 'megaphone', 'Pengumuman', ('umum.pengumuman', 'megaphone',)),
             ],
           }[current_user.role] %}
-          {% for endpoint, label, prefixes in nav_items %}
+          {% for endpoint, ikon, label, prefixes in nav_items %}
           <li class="nav-item">
-            <a class="nav-link kt-nav-link {% if request.endpoint and request.endpoint.startswith(prefixes) %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}{% if endpoint == 'mahasiswa.prioritas' and jumlah_pengingat %} <span class="badge text-bg-danger">{{ jumlah_pengingat }}</span>{% endif %}</a>
+            <a class="nav-link kt-nav-link {% if request.endpoint and request.endpoint.startswith(prefixes) %}active{% endif %}" href="{{ url_for(endpoint) }}"><i class="bi bi-{{ ikon }}"></i>{{ label }}{% if endpoint == 'mahasiswa.prioritas' and jumlah_pengingat %} <span class="badge text-bg-danger">{{ jumlah_pengingat }}</span>{% endif %}</a>
           </li>
           {% endfor %}
+          <li class="nav-item">
+            <a class="nav-link kt-nav-link {% if request.endpoint == 'auth.ganti_password' %}active{% endif %}" href="{{ url_for('auth.ganti_password') }}"><i class="bi bi-person-gear"></i>Akun Saya</a>
+          </li>
         </ul>
-
-        <div class="d-flex align-items-center gap-2 kt-nav-actions">
-          <button type="button" class="kt-theme-btn" data-theme-toggle title="Ganti Tema Gelap/Terang" aria-label="Ganti Tema">
-            <i class="bi bi-sun" data-theme-icon></i>
-          </button>
-
-          <a href="{{ url_for('umum.notifikasi') }}" class="kt-theme-btn text-decoration-none position-relative" title="Notifikasi" aria-label="Notifikasi">
-            <i class="bi bi-bell"></i>{% if jumlah_notifikasi %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ jumlah_notifikasi }}</span>{% endif %}
-          </a>
-
-          <a class="kt-user-pill text-decoration-none text-reset" href="{{ url_for('auth.ganti_password') }}" title="Ganti password">
-            <span class="kt-avatar">{{ current_user.nama_lengkap[0]|upper }}</span>
-            <span>{{ current_user.nama_lengkap.split(' ')[0] }}</span>
-            <span class="kt-role-badge">{{ current_user.role }}</span>
-          </a>
-
-          <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline m-0">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="kt-btn-logout">Keluar</button>
-          </form>
-        </div>
       </div>
-    </div>
-  </nav>
+    </aside>
   {% endif %}
 
-  <main class="{% if current_user %}container py-4{% endif %}">
+  <main class="{% if current_user %}kt-main container-fluid py-4{% endif %}">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="{% if not current_user %}container pt-3{% endif %} mb-3">
@@ -102,6 +106,7 @@
 
     {% block content %}{% endblock %}
   </main>
+  {% if current_user %}</div>{% endif %}
 
   <!-- [Frontend #5] Custom Delete Confirmation Modal -->
   <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">

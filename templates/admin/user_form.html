@@ -63,6 +63,21 @@
     </form>
   </div>
 </div>
+
+{% if mode == 'ubah' %}
+<div class="kt-card mt-4">
+  <div class="kt-card-body d-flex flex-wrap align-items-center gap-3">
+    {% if user.foto %}<img src="{{ url_for('auth.foto', id_user=user.id_user, v=user.foto) }}" alt="Foto {{ user.nama_lengkap }}" class="kt-foto">{% endif %}
+    <form method="POST" action="{{ url_for('admin.user_foto', id_user=user.id_user) }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div><label class="kt-label" for="foto">Foto profil (JPG atau PNG, maksimal 5 MB)</label>
+        <input type="file" id="foto" name="foto" class="form-control kt-input" accept=".jpg,.jpeg,.png"></div>
+      <button type="submit" class="kt-btn-primary">Simpan Foto</button>
+      {% if user.foto %}<button type="submit" name="hapus" value="1" class="kt-btn-secondary">Hapus Foto</button>{% endif %}
+    </form>
+  </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}

@@ -155,7 +155,7 @@ Akun demo (password `Demo12345`): `admin@kampus.test`, `dosen@kampus.test`, `mah
 flask --app app isi-data
 ```
 
-Mengisi 8 mata kuliah beserta jadwal, mahasiswa, materi, tugas, dan nilai, serta mengganti nama akun bawaan lama.
+Mengisi 8 mata kuliah (20 SKS, 8 dosen, 20 mahasiswa) beserta jadwal, materi, tugas, dan nilai, serta mengganti nama akun bawaan lama.
 Tidak menghapus data dan aman dijalankan berulang. Password akun baru: `Demo12345`.
 
 ## Menjalankan tes
@@ -195,4 +195,4 @@ tests/              # tes otomatis pytest
 ## Upgrade database lama
 
 Database yang sudah berisi data cukup dijalankan `flask --app app upgrade-db` (hanya menambah tabel dan kolom).
-Wajib dijalankan setelah mengambil tahap 8, 9, 10, 12, 13, atau 14.
+Wajib dijalankan setelah mengambil tahap 8, 9, 10, 12, 13, 14, atau pembaruan menu samping dan foto.

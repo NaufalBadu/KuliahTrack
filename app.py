@@ -95,7 +95,7 @@ def register_error_handlers(app):
         detail = f"Kode galat MySQL: {getattr(err, 'errno', '?')}"
         if app.debug:
             detail += f" | {err}"
-        return _error_page(500, "Gangguan Basis Data", "Sistem tidak dapat memproses permintaan ke database. Pastikan MySQL aktif dan skema sudah diimpor (flask --app app init-db).", detail)
+        return _error_page(500, "Gangguan Basis Data", "Sistem tidak dapat memproses permintaan ke database. Pastikan MySQL aktif dan skema sudah diperbarui (flask --app app upgrade-db).", detail)
 
     @app.errorhandler(500)
     def internal_error(_):

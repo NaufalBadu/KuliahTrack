@@ -75,7 +75,9 @@ def load_current_user():
         return
     with get_db_cursor() as (_, cur):
         cur.execute(
-            "SELECT id_user, nama_lengkap, email, role, status, password FROM users WHERE id_user = %s",
+            "SELECT u.id_user, u.nama_lengkap, u.email, u.role, u.status, u.password, u.foto, COALESCE(m.nim, d.nidn) AS nomor "
+            "FROM users u LEFT JOIN mahasiswa m ON m.id_user = u.id_user LEFT JOIN dosen d ON d.id_user = u.id_user "
+            "WHERE u.id_user = %s",
             (user_id,),
         )
         user = cur.fetchone()
