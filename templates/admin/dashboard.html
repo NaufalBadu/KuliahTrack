@@ -31,7 +31,7 @@
         <tbody>
           {% for l in log_terbaru %}
           <tr>
-            <td class="small text-nowrap">{{ l.waktu.strftime('%d %b %Y, %H:%M') }}</td>
+            <td class="small text-nowrap">{{ l.waktu|waktu }}</td>
             <td>{{ l.nama_lengkap or '-' }}</td>
             <td><code>{{ l.aksi }}</code></td>
             <td class="small">{{ l.ringkasan or '' }}</td>

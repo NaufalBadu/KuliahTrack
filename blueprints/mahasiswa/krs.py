@@ -148,7 +148,7 @@ def krs_batal(id_kelas):
         cur.execute(
             "SELECT pk.id_peserta, k.kode_kelas, mk.kode_matkul FROM peserta_kelas pk "
             "JOIN kelas_kuliah k ON k.id_kelas = pk.id_kelas JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul "
-            "WHERE pk.id_kelas = %s AND pk.id_mahasiswa = %s AND pk.status = 'aktif' AND k.id_tahun = %s",
+            "WHERE pk.id_kelas = %s AND pk.id_mahasiswa = %s AND pk.status = 'aktif' AND k.id_tahun = %s FOR UPDATE",
             (id_kelas, mhs["id_mahasiswa"], tahun["id_tahun"] if tahun else None))
         peserta = cur.fetchone()
         if not peserta:

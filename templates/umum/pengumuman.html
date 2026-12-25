@@ -6,6 +6,9 @@
 {% if current_user.role != 'mahasiswa' %}
 <div class="kt-card mb-4"><div class="kt-card-body">
   <form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if current_user.role == 'dosen' and not kelas %}
+    <p class="small mb-0" style="color: var(--kt-text-muted);">Anda belum mengampu kelas apa pun, sehingga belum dapat menerbitkan pengumuman kelas.</p>
+    {% else %}
     {% if current_user.role == 'dosen' %}
     <label class="kt-label" for="id_kelas">Kelas</label>
     <select class="form-select kt-input mb-3" name="id_kelas" id="id_kelas" required>
@@ -17,6 +20,7 @@
     <label class="kt-label" for="isi">Isi</label>
     <textarea class="form-control kt-input mb-3" name="isi" id="isi" rows="4" maxlength="5000" required>{{ form.isi or '' }}</textarea>
     <button class="kt-btn-primary" type="submit">Terbitkan</button>
+    {% endif %}
   </form>
 </div></div>
 {% endif %}

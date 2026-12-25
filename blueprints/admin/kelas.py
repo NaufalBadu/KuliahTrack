@@ -64,8 +64,9 @@ def kelas_list():
             where.append("k.id_tahun = %s")
             params.append(int(tahun))
         if q:
+            q_esc = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             where.append("(mk.kode_matkul LIKE %s OR mk.nama_matkul LIKE %s OR u.nama_lengkap LIKE %s)")
-            params += [f"%{q}%"] * 3
+            params += [f"%{q_esc}%"] * 3
         kondisi = " WHERE " + " AND ".join(where)
         cur.execute(
             "SELECT COUNT(*) AS n FROM kelas_kuliah k JOIN mata_kuliah mk ON mk.id_matkul = k.id_matkul "
@@ -209,9 +210,14 @@ def kelas_delete(id_kelas):
         elif kelas["jumlah_tugas"] > 0:
             flash(f"Kelas ini sudah memiliki {kelas['jumlah_tugas']} tugas sehingga tidak dapat dihapus.", "danger")
         else:
-            cur.execute("DELETE FROM kelas_kuliah WHERE id_kelas = %s", (id_kelas,))
-            audit("kelas_dihapus", "kelas_kuliah", id_kelas, f"{kelas['kode_matkul']} kelas {kelas['kode_kelas']}")
-            flash(f"Kelas {kelas['kode_matkul']} {kelas['kode_kelas']} dihapus.", "success")
+            cur.execute("SELECT COUNT(*) AS n FROM materi WHERE id_kelas = %s FOR UPDATE", (id_kelas,))
+            jumlah_materi = cur.fetchone()["n"]
+            if jumlah_materi > 0:
+                flash(f"Kelas ini sudah memiliki {jumlah_materi} materi sehingga tidak dapat dihapus.", "danger")
+            else:
+                cur.execute("DELETE FROM kelas_kuliah WHERE id_kelas = %s", (id_kelas,))
+                audit("kelas_dihapus", "kelas_kuliah", id_kelas, f"{kelas['kode_matkul']} kelas {kelas['kode_kelas']}")
+                flash(f"Kelas {kelas['kode_matkul']} {kelas['kode_kelas']} dihapus.", "success")
     return redirect(url_for("admin.kelas_list"))
 
 
@@ -278,6 +284,7 @@ def jadwal_new(id_kelas):
             flash("Kelas tidak ditemukan.", "danger")
             return redirect(url_for("admin.kelas_list"))
         if not errors:
+            cur.execute("SELECT id_tahun FROM tahun_akademik WHERE id_tahun = %s FOR UPDATE", (kelas["id_tahun"],))
             errors += find_conflicts(
                 cur, id_tahun=kelas["id_tahun"], hari=form["hari"], jam_mulai=mulai.strftime("%H:%M:%S"),
                 jam_selesai=selesai.strftime("%H:%M:%S"), ruangan=form["ruangan"], id_dosen=kelas["id_dosen"])
@@ -320,6 +327,7 @@ def jadwal_edit(id_jadwal):
         mulai, selesai, errors = _validasi_jadwal(form)
         if not errors:
             with get_db_cursor() as (_, cur):
+                cur.execute("SELECT id_tahun FROM tahun_akademik WHERE id_tahun = %s FOR UPDATE", (kelas["id_tahun"],))
                 errors += find_conflicts(
                     cur, id_tahun=kelas["id_tahun"], hari=form["hari"], jam_mulai=mulai.strftime("%H:%M:%S"),
                     jam_selesai=selesai.strftime("%H:%M:%S"), ruangan=form["ruangan"],

@@ -150,7 +150,9 @@ def materi(id_kelas):
             errors.append("Judul wajib diisi (maksimal 150 karakter).")
         if len(form["deskripsi"]) > 2000:
             errors.append("Deskripsi maksimal 2000 karakter.")
-        if form["tautan"] and (not form["tautan"].lower().startswith(("http://", "https://")) or len(form["tautan"]) > 500):
+        from urllib.parse import urlsplit
+        _parsed_url = urlsplit(form["tautan"]) if form["tautan"] else None
+        if form["tautan"] and (_parsed_url.scheme.lower() not in ("http", "https") or not _parsed_url.netloc or " " in form["tautan"] or len(form["tautan"]) > 500):
             errors.append("Tautan harus diawali http:// atau https:// (maksimal 500 karakter).")
         if not form["tautan"] and not has_file(berkas):
             errors.append("Unggah berkas atau isi tautan materi.")
@@ -257,8 +259,9 @@ def ekspor_pengguna():
                     "LEFT JOIN mahasiswa m ON m.id_user = u.id_user LEFT JOIN dosen d ON d.id_user = u.id_user "
                     "ORDER BY u.role, u.nama_lengkap")
         rows = cur.fetchall()
+    audit("ekspor_pengguna", "users", g.user["id_user"], f"Mengekspor {len(rows)} data pengguna ke CSV")
     return respons_csv("daftar-pengguna", ["Nama", "Email", "Role", "Status", "NIM", "NIDN"],
-                       [list(r.values()) for r in rows])
+                       [[r["nama_lengkap"], r["email"], r["role"], r["status"], r["nim"], r["nidn"]] for r in rows])
 
 
 @bp.route("/ekspor/jadwal.csv")
@@ -286,4 +289,4 @@ def ekspor_nilai():
             (mhs["id_mahasiswa"],))
         rows = cur.fetchall()
     return respons_csv(f"nilai-{mhs['nim']}", ["Semester", "Kode", "Mata Kuliah", "Tugas", "Bobot", "Nilai", "Feedback"],
-                       [list(r.values()) for r in rows])
+                       [[r["semester"], r["kode_matkul"], r["nama_matkul"], r["judul"], r["bobot"], r["nilai"], r["feedback"]] for r in rows])

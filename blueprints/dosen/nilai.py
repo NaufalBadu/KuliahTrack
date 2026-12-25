@@ -80,13 +80,16 @@ def nilai_form(id_pengumpulan):
             cur.execute("SELECT isi_jawaban, file_path, file_asli, waktu_kumpul, status FROM pengumpulan_tugas "
                         "WHERE id_pengumpulan = %s FOR UPDATE", (id_pengumpulan,))
             terkini = cur.fetchone()
+            if not terkini:
+                flash("Pengumpulan tugas ini sudah tidak tersedia.", "danger")
+                return redirect(url_for("dosen.tugas_detail", id_tugas=p["id_tugas"]))
             if request.form.get("versi") != versi_jawaban(terkini):
                 flash("Jawaban diperbarui mahasiswa saat Anda menilai. Periksa jawaban terbaru, lalu simpan lagi.", "warning")
                 p.update(terkini)
                 return render_template("dosen/nilai_form.html", p=p, form=form, versi=versi_jawaban(terkini)), 409
             cur.execute(
-                "UPDATE pengumpulan_tugas SET nilai = %s, feedback = %s, dinilai_oleh = %s, dinilai_pada = NOW() "
-                "WHERE id_pengumpulan = %s", (nilai, form["feedback"] or None, dosen["id_dosen"], id_pengumpulan))
+                "UPDATE pengumpulan_tugas SET nilai = %s, feedback = %s, dinilai_oleh = %s, dinilai_pada = %s "
+                "WHERE id_pengumpulan = %s", (nilai, form["feedback"] or None, dosen["id_dosen"], datetime.now(), id_pengumpulan))
         audit("nilai_diberikan", "pengumpulan_tugas", id_pengumpulan, f"{p['nim']} - {p['judul']}: {nilai}")
         kirim_ke_mahasiswa(p["id_mahasiswa"], f"Nilai tugas {p['judul']} sudah tersedia.",
                            url_for("mahasiswa.tugas_detail", id_tugas=p["id_tugas"]))
@@ -151,12 +154,8 @@ def rekap_csv(id_kelas):
     with get_db_cursor() as (_, cur):
         kelas = get_kelas_milik(cur, id_kelas, get_dosen(cur)["id_dosen"])
         peserta, tugas = _data_rekap(cur, id_kelas, request.args.get("terlewat") == "1")
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(["NIM", "Nama"] + [aman_csv(t["judul"]) for t in tugas] + ["Rata-rata"])
-    for m in peserta:
-        w.writerow([aman_csv(m["nim"]), aman_csv(m["nama_lengkap"])]
-                   + [aman_csv(s["nilai"]) if s else "" for s in m["sel"]] + [aman_csv(m["rata_rata"])])
-    nama = re.sub(r"[^A-Za-z0-9_-]+", "-", f"rekap-nilai-{kelas['kode_matkul']}-{kelas['kode_kelas']}")
-    return Response("\ufeff" + buf.getvalue(), mimetype="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": f'attachment; filename="{nama}.csv"'})
+    from utils import respons_csv
+    header = ["NIM", "Nama"] + [t["judul"] for t in tugas] + ["Rata-rata"]
+    baris = [[m["nim"], m["nama_lengkap"]]
+             + [s["nilai"] if s else "" for s in m["sel"]] + [m["rata_rata"]] for m in peserta]
+    return respons_csv(f"rekap-nilai-{kelas['kode_matkul']}-{kelas['kode_kelas']}", header, baris)

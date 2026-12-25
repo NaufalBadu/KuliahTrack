@@ -26,10 +26,26 @@ def ambil_jam(cur, id_mahasiswa):
 
 def buat_rencana(cur, id_mahasiswa, id_tahun, items, sekarang):
     """Mengembalikan (jam, sesi, peringatan, tugas yang belum dipecah)."""
+    id_tugas = [it["id"] for it in items if it["tipe"] == "dosen"]
+    id_pribadi = [it["id"] for it in items if it["tipe"] != "dosen"]
+    peta_tugas, peta_pribadi = {}, {}
+    if id_tugas:
+        ph = ", ".join(["%s"] * len(id_tugas))
+        cur.execute(f"SELECT id_tugas, id_langkah, judul, estimasi_jam, selesai FROM langkah_tugas "
+                    f"WHERE id_mahasiswa = %s AND id_tugas IN ({ph}) ORDER BY id_langkah",
+                    [id_mahasiswa] + id_tugas)
+        for r in cur.fetchall():
+            peta_tugas.setdefault(r["id_tugas"], []).append(r)
+    if id_pribadi:
+        ph = ", ".join(["%s"] * len(id_pribadi))
+        cur.execute(f"SELECT id_tugas_pribadi, id_langkah, judul, estimasi_jam, selesai FROM langkah_tugas "
+                    f"WHERE id_mahasiswa = %s AND id_tugas_pribadi IN ({ph}) ORDER BY id_langkah",
+                    [id_mahasiswa] + id_pribadi)
+        for r in cur.fetchall():
+            peta_pribadi.setdefault(r["id_tugas_pribadi"], []).append(r)
     tugas, belum_dipecah = [], []
     for it in items:
-        jenis = "tugas" if it["tipe"] == "dosen" else "pribadi"
-        langkah = ambil_langkah(cur, id_mahasiswa, jenis, it["id"])["daftar"]
+        langkah = peta_tugas.get(it["id"], []) if it["tipe"] == "dosen" else peta_pribadi.get(it["id"], [])
         if not langkah:
             belum_dipecah.append(it)
         else:  # semua langkah selesai: tidak perlu dijadwalkan

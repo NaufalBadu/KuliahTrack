@@ -22,6 +22,8 @@ def create_app(test_config=None):
 
     secret = os.environ.get("FLASK_SECRET_KEY")
     if not secret:
+        if os.environ.get("KT_ENV", "").lower() == "production" and not test_config:
+            raise RuntimeError("FLASK_SECRET_KEY wajib diatur pada lingkungan production.")
         # Tanpa kunci tetap, sesi akan hilang setiap server dimulai ulang.
         secret = secrets.token_hex(32)
         logging.warning("FLASK_SECRET_KEY belum diatur. Memakai kunci acak sementara.")
@@ -53,7 +55,12 @@ def create_app(test_config=None):
         resp.headers.setdefault("X-Frame-Options", "DENY")
         resp.headers.setdefault("Referrer-Policy", "same-origin")
         resp.headers.setdefault("Content-Security-Policy",
+                                "default-src 'self'; "
                                 "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; "
+                                "img-src 'self' data:; "
+                                "font-src 'self' https://cdn.jsdelivr.net; "
+                                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                                "connect-src 'self'; "
                                 "script-src 'self' "
                                 "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js "
                                 "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js")

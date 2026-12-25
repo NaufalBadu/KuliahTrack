@@ -112,14 +112,14 @@ def tugas_kumpul(id_tugas):
             t.update(cur.fetchone())
             if t["nilai"] is not None:
                 galat = "Tugas sudah dinilai sehingga jawaban tidak dapat diubah."
-        if not galat and not isi and not baru and not t["file_path"]:
+        file_path, file_asli = (baru, asli) if baru else (t["file_path"], t["file_asli"])
+        if request.form.get("hapus_berkas") and not baru:
+            file_path = file_asli = None
+        if not galat and not isi and not file_path:
             galat = "Isi jawaban teks atau unggah berkas terlebih dahulu."
         if not galat:
             sekarang = datetime.now()
             status = "terlambat" if sekarang > t["tenggat_waktu"] else "terkumpul"
-            file_path, file_asli = (baru, asli) if baru else (t["file_path"], t["file_asli"])
-            if request.form.get("hapus_berkas") and not baru:
-                file_path = file_asli = None
             try:
                 if t["id_pengumpulan"]:
                     cur.execute(
@@ -131,6 +131,9 @@ def tugas_kumpul(id_tugas):
                         "VALUES (%s, %s, %s, %s, %s, %s, %s)", (id_tugas, mhs["id_mahasiswa"], isi or None, file_path, file_asli, sekarang, status))
             except mysql.connector.IntegrityError:  # klik ganda saat pengumpulan pertama
                 galat = "Pengumpulan Anda sudah tercatat. Muat ulang halaman untuk melihatnya."
+            except Exception:
+                delete_upload("jawaban", baru)
+                raise
         if galat:
             delete_upload("jawaban", baru)
     if galat:

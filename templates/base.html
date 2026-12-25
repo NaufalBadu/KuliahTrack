@@ -52,29 +52,29 @@
           {# Daftar menu per role: (endpoint, ikon, label, awalan endpoint aktif). #}
           {% set nav_items = {
             'admin': [
-              ('admin.dashboard', 'speedometer2',   'Dashboard',      ('admin.dashboard', 'speedometer2',)),
+              ('admin.dashboard', 'speedometer2',   'Dashboard',      ('admin.dashboard',)),
               ('admin.users_list', 'people',  'Pengguna',       ('admin.user',)),
               ('admin.tahun_list', 'calendar3',  'Tahun Akademik', ('admin.tahun',)),
               ('admin.matkul_list', 'book', 'Mata Kuliah',    ('admin.matkul',)),
               ('admin.kelas_list', 'easel',  'Kelas',          ('admin.kelas', 'admin.jadwal')),
-              ('umum.pengumuman', 'megaphone',   'Pengumuman',     ('umum.pengumuman', 'megaphone',)),
+              ('umum.pengumuman', 'megaphone',   'Pengumuman',     ('umum.pengumuman',)),
             ],
             'dosen': [
-              ('dosen.dashboard', 'speedometer2',  'Dashboard',  ('dosen.dashboard', 'speedometer2',)),
+              ('dosen.dashboard', 'speedometer2',  'Dashboard',  ('dosen.dashboard',)),
               ('dosen.kelas_list', 'easel', 'Kelas Saya', ('dosen.kelas', 'dosen.tugas', 'dosen.nilai', 'dosen.pengumpulan', 'dosen.rekap')),
               ('umum.materi_kelas', 'folder2-open', 'Materi',     ('umum.materi',)),
-              ('umum.pengumuman', 'megaphone', 'Pengumuman',   ('umum.pengumuman', 'megaphone',)),
+              ('umum.pengumuman', 'megaphone', 'Pengumuman',   ('umum.pengumuman',)),
             ],
             'mahasiswa': [
-              ('mahasiswa.dashboard', 'speedometer2', 'Dashboard', ('mahasiswa.dashboard', 'speedometer2',)),
-              ('mahasiswa.krs', 'journal-check',       'KRS',       ('mahasiswa.krs', 'journal-check',)),
-              ('mahasiswa.jadwal', 'calendar-week',    'Jadwal',    ('mahasiswa.jadwal', 'calendar-week',)),
+              ('mahasiswa.dashboard', 'speedometer2', 'Dashboard', ('mahasiswa.dashboard',)),
+              ('mahasiswa.krs', 'journal-check',       'KRS',       ('mahasiswa.krs',)),
+              ('mahasiswa.jadwal', 'calendar-week',    'Jadwal',    ('mahasiswa.jadwal',)),
               ('mahasiswa.tugas_list', 'clipboard-check', 'Tugas',    ('mahasiswa.tugas',)),
-              ('mahasiswa.prioritas', 'grid-1x2', 'Prioritas', ('mahasiswa.prioritas', 'grid-1x2',)),
-              ('mahasiswa.rencana', 'clock-history', 'Rencana', ('mahasiswa.rencana', 'clock-history',)),
+              ('mahasiswa.prioritas', 'grid-1x2', 'Prioritas', ('mahasiswa.prioritas',)),
+              ('mahasiswa.rencana', 'clock-history', 'Rencana', ('mahasiswa.rencana',)),
               ('mahasiswa.pribadi_list', 'sticky', 'Catatan', ('mahasiswa.pribadi',)),
               ('umum.materi_kelas', 'folder2-open', 'Materi', ('umum.materi',)),
-              ('umum.pengumuman', 'megaphone', 'Pengumuman', ('umum.pengumuman', 'megaphone',)),
+              ('umum.pengumuman', 'megaphone', 'Pengumuman', ('umum.pengumuman',)),
             ],
           }[current_user.role] %}
           {% for endpoint, ikon, label, prefixes in nav_items %}
@@ -120,7 +120,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
         <div class="modal-body">
-          <p class="mb-2">Apakah Anda yakin ingin menghapus <strong id="confirmDeleteItemName" class="text-white"></strong>?</p>
+          <p class="mb-2">Apakah Anda yakin ingin menghapus <strong id="confirmDeleteItemName"></strong>?</p>
           <p id="confirmDeleteItemNote" class="small text-warning mb-0 d-none"></p>
         </div>
         <div class="modal-footer kt-modal-footer">
@@ -129,12 +129,6 @@
         </div>
       </form>
     </div>
-  </div>
-
-  <!-- Toast Notification for Instant Status Updates -->
-  <div id="ktToast" class="kt-toast" role="status" aria-live="polite">
-    <i class="bi bi-check-circle-fill text-success"></i>
-    <span id="ktToastText"></span>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>

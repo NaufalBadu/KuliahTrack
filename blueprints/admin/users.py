@@ -35,8 +35,9 @@ def users_list():
     status = request.args.get("status", "")
     where, params = ["1 = 1"], []
     if q:
+        q_esc = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         where.append("(u.nama_lengkap LIKE %s OR u.email LIKE %s OR m.nim LIKE %s OR d.nidn LIKE %s)")
-        params += [f"%{q}%"] * 4
+        params += [f"%{q_esc}%"] * 4
     if role in ROLES:
         where.append("u.role = %s")
         params.append(role)
@@ -137,14 +138,17 @@ def user_edit(id_user):
                     if cur.fetchone():
                         errors.append("NIDN sudah dipakai dosen lain.")
                 if not errors:
-                    cur.execute("UPDATE users SET nama_lengkap = %s, email = %s WHERE id_user = %s",
-                                (form["nama_lengkap"], form["email"], id_user))
-                    if user["role"] == "mahasiswa":
-                        cur.execute("UPDATE mahasiswa SET nim = %s, prodi = %s, angkatan = %s WHERE id_user = %s",
-                                    (form["nim"], form["prodi"] or None, angkatan, id_user))
-                    elif user["role"] == "dosen":
-                        cur.execute("UPDATE dosen SET nidn = %s, prodi = %s WHERE id_user = %s",
-                                    (form["nidn"] or None, form["prodi"] or None, id_user))
+                    try:
+                        cur.execute("UPDATE users SET nama_lengkap = %s, email = %s WHERE id_user = %s",
+                                    (form["nama_lengkap"], form["email"], id_user))
+                        if user["role"] == "mahasiswa":
+                            cur.execute("UPDATE mahasiswa SET nim = %s, prodi = %s, angkatan = %s WHERE id_user = %s",
+                                        (form["nim"], form["prodi"] or None, angkatan, id_user))
+                        elif user["role"] == "dosen":
+                            cur.execute("UPDATE dosen SET nidn = %s, prodi = %s WHERE id_user = %s",
+                                        (form["nidn"] or None, form["prodi"] or None, id_user))
+                    except mysql.connector.IntegrityError:
+                        errors.append("Email, NIM, atau NIDN sudah dipakai oleh akun lain.")
         if errors:
             for e in errors:
                 flash(e, "danger")

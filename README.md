@@ -133,7 +133,7 @@ mysql -u root -e "CREATE DATABASE db_manajemen_kuliah CHARACTER SET utf8mb4 COLL
 flask --app app init-db
 ```
 
-Di Windows gunakan `py -m flask --app app init-db`. Perintah ini membaca `migrations/001_schema.sql`
+Di Windows gunakan `py -m flask --app app init-db`. Perintah ini membaca `seluruh file migrations/*.sql (001–009)`
 dan tidak memerlukan tanda `<`.
 
 > `001_schema.sql` menghapus lalu membuat ulang semua tabel. Jangan dijalankan pada database yang datanya masih dipakai.

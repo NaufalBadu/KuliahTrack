@@ -1,9 +1,14 @@
-"""Koneksi database. Konfigurasi dibaca dari environment setiap kali dipakai,
+"""Koneksi database dengan connection pooling. Konfigurasi dibaca dari environment setiap kali dipakai,
 sehingga mudah diganti saat pengujian (DB_NAME=db_kuliahtrack_test)."""
 import os
+import threading
 from contextlib import contextmanager
 
 import mysql.connector
+from mysql.connector import pooling
+
+_POOL_LOCK = threading.Lock()
+_POOLS = {}
 
 
 def db_config():
@@ -17,13 +22,29 @@ def db_config():
     }
 
 
+def _get_pool(cfg):
+    key = tuple(sorted(cfg.items()))
+    pool = _POOLS.get(key)
+    if pool is None:
+        with _POOL_LOCK:
+            pool = _POOLS.get(key)
+            if pool is None:
+                pool_size = max(1, min(32, int(os.environ.get("DB_POOL_SIZE", 5))))
+                pool = pooling.MySQLConnectionPool(pool_name=f"kt_pool_{len(_POOLS) + 1}", pool_size=pool_size, **cfg)
+                _POOLS[key] = pool
+    return pool
+
+
 def get_db_connection():
-    return mysql.connector.connect(**db_config())
+    cfg = db_config()
+    if os.environ.get("DB_DISABLE_POOL", "").lower() == "true":
+        return mysql.connector.connect(**cfg)
+    return _get_pool(cfg).get_connection()
 
 
 @contextmanager
 def get_db_cursor(dictionary=True):
-    """Commit otomatis bila sukses, rollback bila ada error, koneksi selalu ditutup."""
+    """Commit otomatis bila sukses, rollback bila ada error, koneksi selalu dikembalikan/ditutup."""
     conn = get_db_connection()
     cursor = conn.cursor(dictionary=dictionary)
     try:

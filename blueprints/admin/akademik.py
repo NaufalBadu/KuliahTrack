@@ -120,8 +120,9 @@ def matkul_list():
     q = request.args.get("q", "").strip()
     kondisi, params = "", []
     if q:
+        q_esc = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         kondisi = " WHERE m.kode_matkul LIKE %s OR m.nama_matkul LIKE %s"
-        params = [f"%{q}%"] * 2
+        params = [f"%{q_esc}%"] * 2
     with get_db_cursor() as (_, cur):
         cur.execute("SELECT COUNT(*) AS n FROM mata_kuliah m" + kondisi, params)
         p = paginate(cur.fetchone()["n"], current_page())

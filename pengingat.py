@@ -31,7 +31,7 @@ def jatuh_tempo(items, sekarang=None):
                 jenis.append(("h1", tenggat))
         if atur and atur <= sekarang < atur + BERLAKU_PENGINGAT:
             jenis.append(("atur", atur))
-        for nama, waktu in jenis[:1]:
+        for nama, waktu in jenis:
             isi = sisa_waktu(tenggat - sekarang) if sekarang < tenggat else "sudah lewat tenggat"
             hasil.append({"kunci": f"{it['tipe']}-{it['id']}-{nama}-{waktu:%Y%m%d%H%M}", "item": it,
                           "judul": it["judul"], "isi": f"{it['matkul'] or 'Pribadi'} \u00b7 {isi}"})

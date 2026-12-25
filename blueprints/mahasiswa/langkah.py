@@ -61,7 +61,11 @@ def _baca_jam(teks):
         jam = Decimal(teks.strip().replace(",", "."))
     except InvalidOperation:
         return None
-    return jam if jam.is_finite() and Decimal("0.5") <= jam <= 100 else None
+    if not jam.is_finite() or not (Decimal("0.5") <= jam <= 100):
+        return None
+    if jam.as_tuple().exponent < -1:
+        return None
+    return jam
 
 
 def _ke_induk(jenis, id_induk):
@@ -80,7 +84,7 @@ def langkah_tambah(jenis, id_induk):
         if jenis == "tugas":
             _get_tugas(cur, id_induk, idm)  # 404 bila bukan peserta kelasnya
         else:
-            cur.execute("SELECT 1 FROM tugas_pribadi WHERE id_tugas_pribadi = %s AND id_mahasiswa = %s", (id_induk, idm))
+            cur.execute("SELECT 1 FROM tugas_pribadi WHERE id_tugas_pribadi = %s AND id_mahasiswa = %s FOR UPDATE", (id_induk, idm))
             if not cur.fetchone():
                 abort(404)
         if not judul or len(judul) > 150:
@@ -125,7 +129,7 @@ def langkah_fokus(id_langkah):
         if request.form.get("aksi") == "berhenti":
             _hentikan_fokus(cur, idm, id_langkah)
             return
-        cur.execute("SELECT selesai, mulai_fokus FROM langkah_tugas WHERE id_langkah = %s", (id_langkah,))
+        cur.execute("SELECT selesai, mulai_fokus FROM langkah_tugas WHERE id_langkah = %s FOR UPDATE", (id_langkah,))
         l = cur.fetchone()
         if l["selesai"] or l["mulai_fokus"]:
             return

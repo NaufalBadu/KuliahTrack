@@ -22,7 +22,7 @@
     const n = new Notification(judul, { body: isi, tag });
     n.onclick = () => {
       window.focus();
-      if (url) window.location.href = url;
+      if (url && typeof url === "string" && url.startsWith("/") && !url.startsWith("//")) window.location.href = url;
       n.close();
     };
   }
@@ -46,7 +46,7 @@
     const status = document.getElementById("statusPengingat");
     if (!status) return;
     const ada = (id) => document.getElementById(id);
-    ada("btnAktif").classList.toggle("d-none", !didukung || menyala());
+    ada("btnAktif").classList.toggle("d-none", !didukung || Notification.permission === "denied" || menyala());
     ada("btnMati").classList.toggle("d-none", !menyala());
     ada("btnCoba").classList.toggle("d-none", !menyala());
     if (!didukung) status.textContent = "Browser ini tidak mendukung notifikasi.";
