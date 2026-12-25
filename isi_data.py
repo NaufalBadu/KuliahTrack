@@ -6,6 +6,7 @@ Tenggat dihitung dari hari perintah dijalankan.
 from datetime import datetime, timedelta
 
 from accounts import create_user
+from semester_contoh import isi_semester
 
 # Nama akun bawaan lama diganti; nama yang sudah kamu ubah sendiri tidak disentuh.
 NAMA_LAMA = ("Admin Demo", "Dosen Demo", "Mahasiswa Demo")
@@ -186,4 +187,5 @@ def isi_data(cur, password, sekarang=None):
     if not _satu(cur, "SELECT 1 FROM pengumuman WHERE judul = %s", judul):
         cur.execute("INSERT INTO pengumuman (id_user, judul, isi) VALUES (%s, %s, %s)",
                     (user["admin@kampus.test"], judul, "Ujian Akhir Semester dilaksanakan bulan Januari. Periksa jadwal tiap mata kuliah."))
+    isi_semester(cur, kelas, mahasiswa, user, sekarang)
     return len(kelas)
